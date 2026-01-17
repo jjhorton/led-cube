@@ -10,9 +10,9 @@ on:
     paths:
       - 'kibot.yml'
       - '.github/workflows/software.yml'
-      - 'Software/test/CMakelists.txt'
-      - 'Software/test/main.c'
-      - 'Software/test/*'
+      - 'Software/Test/CMakelists.txt'
+      - 'Software/Test/main.c'
+      - 'Software/Test/*'
 
   push:
     branches:
@@ -43,10 +43,10 @@ jobs:
 
       - name: Make directory
         run: |
-          mkdir project/Software/test/build
+          mkdir project/Software/Test/build
 
       - name: Build
-        working-directory: project/Software/test/build
+        working-directory: project/Software/Test/build
         shell: bash
         run: |
           PICO_SDK_PATH=../../../pico-sdk cmake ..
@@ -58,6 +58,6 @@ jobs:
         with:
           name: RP_Pico_Files
           path: |
-            project/Software/test/build/*.uf2
+            project/Software/Test/build/*.uf2
           if-no-files-found: warn
 
