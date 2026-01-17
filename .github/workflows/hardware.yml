@@ -8,9 +8,9 @@ on:
   
   pull_request:
     paths:
-      - 'PMod_StepAttenuator/Hardware/*.kicad_sch'
-      - 'PMod_StepAttenuator/Hardware/*.kicad_pcb'
-      - '.github/workflows/pmod_attenuator.yml'
+      - 'Hardware/cube/*.kicad_sch'
+      - 'Hardware/cube/*.kicad_pcb'
+      - '.github/workflows/hardware.yml'
       - 'kibot.yml'
 
 # A workflow run is made up of one or more jobs that can run sequentially or in parallel
@@ -26,9 +26,9 @@ jobs:
         # optional - prefix to output defined in config
         dir: Hardware/Fabrication
         # optional - schematic file
-        schema: 'Hardware/Cube/cube.kicad_sch'  
+        schema: 'Hardware/cube/cube.kicad_sch'  
         # optional - PCB design file
-        board: '/Hardware/Cube/cube.kicad_pcb'
+        board: '/Hardware/cube/cube.kicad_pcb'
 
     - name: Retrieve results
       if: ${{ always() }}
