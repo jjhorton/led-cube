@@ -459,137 +459,32 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Mechanical:MountingHole_Pad"
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 1.016)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom no)
-			(on_board yes)
-			(property "Reference" "H"
-				(at 0 6.35 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "MountingHole_Pad"
-				(at 0 4.445 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" "~"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Description" "Mounting Hole with connection"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_keywords" "mounting hole"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_fp_filters" "MountingHole*Pad*"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(symbol "MountingHole_Pad_0_1"
-				(circle
-					(center 0 1.27)
-					(radius 1.27)
-					(stroke
-						(width 1.27)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "MountingHole_Pad_1_1"
-				(pin input line
-					(at 0 -2.54 90)
-					(length 2.54)
-					(name "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "WS2812B_1"
+		(symbol "LED:WS2812B"
 			(pin_names
 				(offset 0.254)
 			)
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
-			(property "Reference" "D1"
-				(at 11.43 6.4202 0)
+			(property "Reference" "D"
+				(at 5.08 5.715 0)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
+					(justify right bottom)
 				)
 			)
-			(property "Value" "WS2812D-F5"
-				(at 11.43 3.8802 0)
+			(property "Value" "WS2812B"
+				(at 1.27 -5.715 0)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
+					(justify left top)
 				)
 			)
-			(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+			(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 				(at 1.27 -7.62 0)
 				(effects
 					(font
@@ -599,7 +494,7 @@
 					(hide yes)
 				)
 			)
-			(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+			(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 				(at 2.54 -9.525 0)
 				(effects
 					(font
@@ -636,7 +531,7 @@
 					(hide yes)
 				)
 			)
-			(symbol "WS2812B_1_0_0"
+			(symbol "WS2812B_0_0"
 				(text "RGB"
 					(at 2.286 -4.191 0)
 					(effects
@@ -646,7 +541,7 @@
 					)
 				)
 			)
-			(symbol "WS2812B_1_0_1"
+			(symbol "WS2812B_0_1"
 				(polyline
 					(pts
 						(xy 1.27 -2.54) (xy 1.778 -2.54)
@@ -743,7 +638,7 @@
 					)
 				)
 			)
-			(symbol "WS2812B_1_1_1"
+			(symbol "WS2812B_1_1"
 				(pin input line
 					(at -7.62 0 0)
 					(length 2.54)
@@ -772,7 +667,7 @@
 							)
 						)
 					)
-					(number "2"
+					(number "1"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -783,7 +678,7 @@
 				(pin power_in line
 					(at 0 -7.62 90)
 					(length 2.54)
-					(name "GND"
+					(name "VSS"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -802,6 +697,113 @@
 					(at 7.62 0 180)
 					(length 2.54)
 					(name "DOUT"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Mechanical:MountingHole_Pad"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom no)
+			(on_board yes)
+			(property "Reference" "H"
+				(at 0 6.35 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "MountingHole_Pad"
+				(at 0 4.445 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "~"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Mounting Hole with connection"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "mounting hole"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "MountingHole*Pad*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "MountingHole_Pad_0_1"
+				(circle
+					(center 0 1.27)
+					(radius 1.27)
+					(stroke
+						(width 1.27)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "MountingHole_Pad_1_1"
+				(pin input line
+					(at 0 -2.54 90)
+					(length 2.54)
+					(name "1"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -2102,7 +2104,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 266.7 163.83 0)
 		(unit 1)
@@ -2128,7 +2129,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 267.97 171.45 0)
 			(effects
 				(font
@@ -2138,7 +2139,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 269.24 173.355 0)
 			(effects
 				(font
@@ -2244,7 +2245,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 179.07 72.39 0)
 		(unit 1)
@@ -2270,7 +2270,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 180.34 80.01 0)
 			(effects
 				(font
@@ -2280,7 +2280,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 181.61 81.915 0)
 			(effects
 				(font
@@ -2710,7 +2710,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 179.07 209.55 0)
 		(unit 1)
@@ -2736,7 +2735,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 180.34 217.17 0)
 			(effects
 				(font
@@ -2746,7 +2745,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 181.61 219.075 0)
 			(effects
 				(font
@@ -2852,7 +2851,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 238.76 95.25 0)
 		(unit 1)
@@ -2878,7 +2876,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 240.03 102.87 0)
 			(effects
 				(font
@@ -2888,7 +2886,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 241.3 104.775 0)
 			(effects
 				(font
@@ -2994,7 +2992,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 179.07 49.53 0)
 		(unit 1)
@@ -3020,7 +3017,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 180.34 57.15 0)
 			(effects
 				(font
@@ -3030,7 +3027,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 181.61 59.055 0)
 			(effects
 				(font
@@ -3136,7 +3133,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 207.01 163.83 0)
 		(unit 1)
@@ -3162,7 +3158,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 208.28 171.45 0)
 			(effects
 				(font
@@ -3172,7 +3168,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 209.55 173.355 0)
 			(effects
 				(font
@@ -3475,7 +3471,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 179.07 186.69 0)
 		(unit 1)
@@ -3501,7 +3496,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 180.34 194.31 0)
 			(effects
 				(font
@@ -3511,7 +3506,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 181.61 196.215 0)
 			(effects
 				(font
@@ -3552,7 +3547,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 90.17 186.69 0)
 		(unit 1)
@@ -3578,7 +3572,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 91.44 194.31 0)
 			(effects
 				(font
@@ -3588,7 +3582,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 92.71 196.215 0)
 			(effects
 				(font
@@ -3629,7 +3623,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 207.01 72.39 0)
 		(unit 1)
@@ -3655,7 +3648,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 208.28 80.01 0)
 			(effects
 				(font
@@ -3665,7 +3658,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 209.55 81.915 0)
 			(effects
 				(font
@@ -3706,7 +3699,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 90.17 72.39 0)
 		(unit 1)
@@ -3732,7 +3724,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 91.44 80.01 0)
 			(effects
 				(font
@@ -3742,7 +3734,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 92.71 81.915 0)
 			(effects
 				(font
@@ -3848,7 +3840,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 149.86 140.97 0)
 		(unit 1)
@@ -3874,7 +3865,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 151.13 148.59 0)
 			(effects
 				(font
@@ -3884,7 +3875,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 152.4 150.495 0)
 			(effects
 				(font
@@ -4185,7 +4176,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 238.76 140.97 0)
 		(unit 1)
@@ -4211,7 +4201,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 240.03 148.59 0)
 			(effects
 				(font
@@ -4221,7 +4211,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 241.3 150.495 0)
 			(effects
 				(font
@@ -4327,7 +4317,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 62.23 95.25 0)
 		(unit 1)
@@ -4353,7 +4342,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 63.5 102.87 0)
 			(effects
 				(font
@@ -4363,7 +4352,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 64.77 104.775 0)
 			(effects
 				(font
@@ -4534,7 +4523,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 62.23 186.69 0)
 		(unit 1)
@@ -4560,7 +4548,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 63.5 194.31 0)
 			(effects
 				(font
@@ -4570,7 +4558,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 64.77 196.215 0)
 			(effects
 				(font
@@ -4611,7 +4599,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 266.7 72.39 0)
 		(unit 1)
@@ -4637,7 +4624,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 267.97 80.01 0)
 			(effects
 				(font
@@ -4647,7 +4634,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 269.24 81.915 0)
 			(effects
 				(font
@@ -4753,7 +4740,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 149.86 163.83 0)
 		(unit 1)
@@ -4779,7 +4765,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 151.13 171.45 0)
 			(effects
 				(font
@@ -4789,7 +4775,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 152.4 173.355 0)
 			(effects
 				(font
@@ -4830,7 +4816,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 266.7 186.69 0)
 		(unit 1)
@@ -4856,7 +4841,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 267.97 194.31 0)
 			(effects
 				(font
@@ -4866,7 +4851,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 269.24 196.215 0)
 			(effects
 				(font
@@ -4972,7 +4957,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 121.92 209.55 0)
 		(unit 1)
@@ -4998,7 +4982,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 123.19 217.17 0)
 			(effects
 				(font
@@ -5008,7 +4992,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 124.46 219.075 0)
 			(effects
 				(font
@@ -5179,7 +5163,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 179.07 140.97 0)
 		(unit 1)
@@ -5205,7 +5188,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 180.34 148.59 0)
 			(effects
 				(font
@@ -5215,7 +5198,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 181.61 150.495 0)
 			(effects
 				(font
@@ -5711,7 +5694,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 179.07 163.83 0)
 		(unit 1)
@@ -5737,7 +5719,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 180.34 171.45 0)
 			(effects
 				(font
@@ -5747,7 +5729,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 181.61 173.355 0)
 			(effects
 				(font
@@ -5853,7 +5835,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 90.17 140.97 0)
 		(unit 1)
@@ -5879,7 +5860,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 91.44 148.59 0)
 			(effects
 				(font
@@ -5889,7 +5870,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 92.71 150.495 0)
 			(effects
 				(font
@@ -5930,7 +5911,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 62.23 209.55 0)
 		(unit 1)
@@ -5956,7 +5936,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 63.5 217.17 0)
 			(effects
 				(font
@@ -5966,7 +5946,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 64.77 219.075 0)
 			(effects
 				(font
@@ -7047,7 +7027,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 207.01 186.69 0)
 		(unit 1)
@@ -7073,7 +7052,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 208.28 194.31 0)
 			(effects
 				(font
@@ -7083,7 +7062,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 209.55 196.215 0)
 			(effects
 				(font
@@ -7189,7 +7168,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 121.92 49.53 0)
 		(unit 1)
@@ -7215,7 +7193,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 123.19 57.15 0)
 			(effects
 				(font
@@ -7225,7 +7203,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 124.46 59.055 0)
 			(effects
 				(font
@@ -7266,7 +7244,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 90.17 209.55 0)
 		(unit 1)
@@ -7292,7 +7269,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 91.44 217.17 0)
 			(effects
 				(font
@@ -7302,7 +7279,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 92.71 219.075 0)
 			(effects
 				(font
@@ -7540,7 +7517,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 207.01 95.25 0)
 		(unit 1)
@@ -7566,7 +7542,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 208.28 102.87 0)
 			(effects
 				(font
@@ -7576,7 +7552,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 209.55 104.775 0)
 			(effects
 				(font
@@ -7749,7 +7725,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 149.86 49.53 0)
 		(unit 1)
@@ -7775,7 +7750,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 151.13 57.15 0)
 			(effects
 				(font
@@ -7785,7 +7760,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 152.4 59.055 0)
 			(effects
 				(font
@@ -7891,7 +7866,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 121.92 95.25 0)
 		(unit 1)
@@ -7917,7 +7891,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 123.19 102.87 0)
 			(effects
 				(font
@@ -7927,7 +7901,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 124.46 104.775 0)
 			(effects
 				(font
@@ -7968,7 +7942,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 121.92 163.83 0)
 		(unit 1)
@@ -7994,7 +7967,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 123.19 171.45 0)
 			(effects
 				(font
@@ -8004,7 +7977,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 124.46 173.355 0)
 			(effects
 				(font
@@ -8110,7 +8083,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 149.86 209.55 0)
 		(unit 1)
@@ -8136,7 +8108,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 151.13 217.17 0)
 			(effects
 				(font
@@ -8146,7 +8118,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 152.4 219.075 0)
 			(effects
 				(font
@@ -8187,7 +8159,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 121.92 186.69 0)
 		(unit 1)
@@ -8213,7 +8184,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 123.19 194.31 0)
 			(effects
 				(font
@@ -8223,7 +8194,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 124.46 196.215 0)
 			(effects
 				(font
@@ -8264,7 +8235,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 90.17 163.83 0)
 		(unit 1)
@@ -8290,7 +8260,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 91.44 171.45 0)
 			(effects
 				(font
@@ -8300,7 +8270,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 92.71 173.355 0)
 			(effects
 				(font
@@ -8601,7 +8571,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 238.76 118.11 0)
 		(unit 1)
@@ -8627,7 +8596,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 240.03 125.73 0)
 			(effects
 				(font
@@ -8637,7 +8606,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 241.3 127.635 0)
 			(effects
 				(font
@@ -9135,7 +9104,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 266.7 118.11 0)
 		(unit 1)
@@ -9161,7 +9129,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 267.97 125.73 0)
 			(effects
 				(font
@@ -9171,7 +9139,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 269.24 127.635 0)
 			(effects
 				(font
@@ -9277,7 +9245,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 121.92 72.39 0)
 		(unit 1)
@@ -9303,7 +9270,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 123.19 80.01 0)
 			(effects
 				(font
@@ -9313,7 +9280,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 124.46 81.915 0)
 			(effects
 				(font
@@ -10004,7 +9971,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 149.86 95.25 0)
 		(unit 1)
@@ -10030,7 +9996,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 151.13 102.87 0)
 			(effects
 				(font
@@ -10040,7 +10006,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 152.4 104.775 0)
 			(effects
 				(font
@@ -10081,7 +10047,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 90.17 118.11 0)
 		(unit 1)
@@ -10107,7 +10072,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 91.44 125.73 0)
 			(effects
 				(font
@@ -10117,7 +10082,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 92.71 127.635 0)
 			(effects
 				(font
@@ -10353,7 +10318,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 238.76 186.69 0)
 		(unit 1)
@@ -10379,7 +10343,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 240.03 194.31 0)
 			(effects
 				(font
@@ -10389,7 +10353,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 241.3 196.215 0)
 			(effects
 				(font
@@ -10692,7 +10656,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 238.76 72.39 0)
 		(unit 1)
@@ -10718,7 +10681,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 240.03 80.01 0)
 			(effects
 				(font
@@ -10728,7 +10691,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 241.3 81.915 0)
 			(effects
 				(font
@@ -10834,7 +10797,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 62.23 72.39 0)
 		(unit 1)
@@ -10860,7 +10822,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 63.5 80.01 0)
 			(effects
 				(font
@@ -10870,7 +10832,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 64.77 81.915 0)
 			(effects
 				(font
@@ -11171,7 +11133,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 179.07 118.11 0)
 		(unit 1)
@@ -11197,7 +11158,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 180.34 125.73 0)
 			(effects
 				(font
@@ -11207,7 +11168,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 181.61 127.635 0)
 			(effects
 				(font
@@ -11248,7 +11209,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 90.17 95.25 0)
 		(unit 1)
@@ -11274,7 +11234,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 91.44 102.87 0)
 			(effects
 				(font
@@ -11284,7 +11244,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 92.71 104.775 0)
 			(effects
 				(font
@@ -11719,7 +11679,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 149.86 118.11 0)
 		(unit 1)
@@ -11745,7 +11704,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 151.13 125.73 0)
 			(effects
 				(font
@@ -11755,7 +11714,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 152.4 127.635 0)
 			(effects
 				(font
@@ -11796,7 +11755,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 207.01 140.97 0)
 		(unit 1)
@@ -11822,7 +11780,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 208.28 148.59 0)
 			(effects
 				(font
@@ -11832,7 +11790,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 209.55 150.495 0)
 			(effects
 				(font
@@ -11938,7 +11896,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 90.17 49.53 0)
 		(unit 1)
@@ -11964,7 +11921,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 91.44 57.15 0)
 			(effects
 				(font
@@ -11974,7 +11931,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 92.71 59.055 0)
 			(effects
 				(font
@@ -12147,7 +12104,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 207.01 209.55 0)
 		(unit 1)
@@ -12173,7 +12129,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 208.28 217.17 0)
 			(effects
 				(font
@@ -12183,7 +12139,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 209.55 219.075 0)
 			(effects
 				(font
@@ -12289,7 +12245,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 266.7 95.25 0)
 		(unit 1)
@@ -12315,7 +12270,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 267.97 102.87 0)
 			(effects
 				(font
@@ -12325,7 +12280,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 269.24 104.775 0)
 			(effects
 				(font
@@ -12366,7 +12321,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 179.07 95.25 0)
 		(unit 1)
@@ -12392,7 +12346,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 180.34 102.87 0)
 			(effects
 				(font
@@ -12402,7 +12356,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 181.61 104.775 0)
 			(effects
 				(font
@@ -12443,7 +12397,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 266.7 209.55 0)
 		(unit 1)
@@ -12469,7 +12422,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 267.97 217.17 0)
 			(effects
 				(font
@@ -12479,7 +12432,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 269.24 219.075 0)
 			(effects
 				(font
@@ -12585,7 +12538,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 238.76 49.53 0)
 		(unit 1)
@@ -12611,7 +12563,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 240.03 57.15 0)
 			(effects
 				(font
@@ -12621,7 +12573,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 241.3 59.055 0)
 			(effects
 				(font
@@ -12857,7 +12809,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 62.23 118.11 0)
 		(unit 1)
@@ -12883,7 +12834,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 63.5 125.73 0)
 			(effects
 				(font
@@ -12893,7 +12844,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 64.77 127.635 0)
 			(effects
 				(font
@@ -13129,7 +13080,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 238.76 163.83 0)
 		(unit 1)
@@ -13155,7 +13105,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 240.03 171.45 0)
 			(effects
 				(font
@@ -13165,7 +13115,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 241.3 173.355 0)
 			(effects
 				(font
@@ -13325,15 +13275,6 @@
 				(hide yes)
 			)
 		)
-		(property "Sim.Enable" "0"
-			(at 330.2 78.74 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
 		(instances
 			(project ""
 				(path "/7cccbb13-9455-4c48-926c-90b91131f3c1"
@@ -13344,7 +13285,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 238.76 209.55 0)
 		(unit 1)
@@ -13370,7 +13310,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 240.03 217.17 0)
 			(effects
 				(font
@@ -13380,7 +13320,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 241.3 219.075 0)
 			(effects
 				(font
@@ -13421,7 +13361,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 121.92 140.97 0)
 		(unit 1)
@@ -13447,7 +13386,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 123.19 148.59 0)
 			(effects
 				(font
@@ -13457,7 +13396,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 124.46 150.495 0)
 			(effects
 				(font
@@ -13563,7 +13502,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 62.23 140.97 0)
 		(unit 1)
@@ -13589,7 +13527,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 63.5 148.59 0)
 			(effects
 				(font
@@ -13599,7 +13537,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 64.77 150.495 0)
 			(effects
 				(font
@@ -13640,7 +13578,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 149.86 186.69 0)
 		(unit 1)
@@ -13666,7 +13603,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 151.13 194.31 0)
 			(effects
 				(font
@@ -13676,7 +13613,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 152.4 196.215 0)
 			(effects
 				(font
@@ -13717,7 +13654,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 207.01 118.11 0)
 		(unit 1)
@@ -13743,7 +13679,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 208.28 125.73 0)
 			(effects
 				(font
@@ -13753,7 +13689,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 209.55 127.635 0)
 			(effects
 				(font
@@ -13989,7 +13925,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 62.23 49.53 0)
 		(unit 1)
@@ -14015,7 +13950,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 63.5 57.15 0)
 			(effects
 				(font
@@ -14025,7 +13960,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 64.77 59.055 0)
 			(effects
 				(font
@@ -14456,7 +14391,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 149.86 72.39 0)
 		(unit 1)
@@ -14482,7 +14416,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 151.13 80.01 0)
 			(effects
 				(font
@@ -14492,7 +14426,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 152.4 81.915 0)
 			(effects
 				(font
@@ -14795,7 +14729,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 266.7 49.53 0)
 		(unit 1)
@@ -14821,7 +14754,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 267.97 57.15 0)
 			(effects
 				(font
@@ -14831,7 +14764,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 269.24 59.055 0)
 			(effects
 				(font
@@ -14872,7 +14805,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 121.92 118.11 0)
 		(unit 1)
@@ -14898,7 +14830,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 123.19 125.73 0)
 			(effects
 				(font
@@ -14908,7 +14840,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 124.46 127.635 0)
 			(effects
 				(font
@@ -15081,7 +15013,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 62.23 163.83 0)
 		(unit 1)
@@ -15107,7 +15038,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 63.5 171.45 0)
 			(effects
 				(font
@@ -15117,7 +15048,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 64.77 173.355 0)
 			(effects
 				(font
@@ -15487,7 +15418,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 207.01 49.53 0)
 		(unit 1)
@@ -15513,7 +15443,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 208.28 57.15 0)
 			(effects
 				(font
@@ -15523,7 +15453,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 209.55 59.055 0)
 			(effects
 				(font
@@ -16019,7 +15949,6 @@
 		)
 	)
 	(symbol
-		(lib_name "WS2812B_1")
 		(lib_id "LED:WS2812B")
 		(at 266.7 140.97 0)
 		(unit 1)
@@ -16045,7 +15974,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda:LED-TH_4P-BD5.8-P1.30"
+		(property "Footprint" "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 267.97 148.59 0)
 			(effects
 				(font
@@ -16055,7 +15984,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_WS2812D-F5_C190565.html"
+		(property "Datasheet" "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 			(at 269.24 150.495 0)
 			(effects
 				(font
