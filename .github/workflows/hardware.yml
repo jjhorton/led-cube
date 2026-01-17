@@ -28,7 +28,7 @@ jobs:
         # optional - schematic file
         schema: 'Hardware/cube/cube.kicad_sch'  
         # optional - PCB design file
-        board: '/Hardware/cube/cube.kicad_pcb'
+        board: 'Hardware/cube/cube.kicad_pcb'
 
     - name: Retrieve results
       if: ${{ always() }}
