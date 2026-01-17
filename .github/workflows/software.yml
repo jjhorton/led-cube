@@ -1,0 +1,63 @@
+name: "Build Software for RP2040"
+
+on:
+  schedule:
+    - cron: "0 8 * * *"
+    
+  workflow_dispatch:
+
+  pull_request:
+    paths:
+      - 'kibot.yml'
+      - '.github/workflows/software.yml'
+      - 'Software/test/CMakelists.txt'
+      - 'Software/test/main.c'
+      - 'Software/test/*'
+
+  push:
+    branches:
+      - master
+
+# A workflow run is made up of one or more jobs that can run sequentially or in parallel
+jobs:
+
+  Build-Test-Software:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v2
+        with:
+          path: project
+
+      - name: Checkout Pico SDK
+        uses: actions/checkout@v2
+        with:
+          repository: raspberrypi/pico-sdk
+          path: pico-sdk
+          submodules: true
+
+      - name: Install deps
+        run: |
+          sudo apt update && sudo apt install cmake gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
+
+      - name: Make directory
+        run: |
+          mkdir project/Software/test/build
+
+      - name: Build
+        working-directory: project/Software/test/build
+        shell: bash
+        run: |
+          PICO_SDK_PATH=../../../pico-sdk cmake ..
+          make
+
+      - name: Retrieve results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: RP_Pico_Files
+          path: |
+            project/Software/test/build/*.uf2
+          if-no-files-found: warn
+
