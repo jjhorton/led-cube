@@ -21764,7 +21764,7 @@
 		(pts
 			(xy 212.5 70) (xy 212.5 160)
 		)
-		(height -167.5)
+		(height -134.5)
 		(orientation 1)
 		(format
 			(prefix "")
@@ -21784,7 +21784,7 @@
 			(keep_text_aligned yes)
 		)
 		(gr_text "90"
-			(at 43.85 115 90)
+			(at 76.85 115 90)
 			(layer "Dwgs.User")
 			(uuid "4c5a58f8-7601-4a8b-a46f-48c0c808ff50")
 			(effects
@@ -21802,7 +21802,7 @@
 		(pts
 			(xy 122 70) (xy 122 41)
 		)
-		(height -77)
+		(height -44)
 		(orientation 1)
 		(format
 			(prefix "")
@@ -21822,7 +21822,7 @@
 			(keep_text_aligned yes)
 		)
 		(gr_text "29"
-			(at 43.85 55.5 90)
+			(at 76.85 55.5 90)
 			(layer "Dwgs.User")
 			(uuid "61abc74e-e2ed-4d84-b852-4e5af6783c96")
 			(effects
