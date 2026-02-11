@@ -14,6 +14,7 @@
 #include "hardware/pio.h"
 #include "hardware/clocks.h"
 #include "ws2812.pio.h"
+#include "pico/rand.h"
 
 static inline void put_pixel(uint32_t pixel_grb) {
     pio_sm_put_blocking(pio0, 0, pixel_grb << 8u);
@@ -42,24 +43,35 @@ int main() {
     ws2812_program_init(pio, sm, offset, PIN_TX, 800000, false);
 
     int t = 0;
-		int len = 64;
+		int len = 256;
 
 		while(1) {
 
 			for (int i = 0; i < (len); ++i) {
-					//put_pixel(urgb_u32(0, 0, 0));
-					put_pixel(0);
+					put_pixel(urgb_u32(100, 100, 0));
+					//put_pixel(0);
 			}
 			sleep_ms(1000);
 
 			for(uint8_t counter=0; counter<255; counter++)
 			{
-				int led_num = (10*counter/256)+1;
+				int led_num = (len*counter/256)+1;
 				for (int i = 0; i < (led_num); ++i) {
 						put_pixel(urgb_u32((counter)/4, (255-counter)/8,0));
 					}
 				sleep_ms(100);
 			}
+
+			sleep_ms(2000);
+
+			// random colors
+			for (int j = 0; j < 50; ++j) {
+				for (int i = 0; i < (len); ++i) {
+					put_pixel(get_rand_32());
+				}
+				sleep_ms(200);
+			}
+			
 		}
 
 }
