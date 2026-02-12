@@ -72,6 +72,20 @@ int main() {
 				sleep_ms(200);
 			}
 			
+			//addin a sweeping up motion 
+			int count = 0;
+			
+			for (int i=0; i<8; i++){
+				 for (int j=0; j<64; j++){
+				 	 if (i== count){
+				 	 	put_pixel(urgb_u32(128,0,0));
+				 	 }
+				 	 else {
+				 	 	put_pixel(0);
+				 	 }
+				 }
+				 count++;
+				 sleep_ms(500);
+			}
 		}
-
 }
