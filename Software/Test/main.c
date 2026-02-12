@@ -74,7 +74,7 @@ int main() {
 			
 			//addin a sweeping up motion 
 			int count = 0;
-			
+			for (int count=0; count< 9; count ++){
 			for (int i=0; i<8; i++){
 				 for (int j=0; j<64; j++){
 				 	 if (i== count){
@@ -84,8 +84,9 @@ int main() {
 				 	 	put_pixel(0);
 				 	 }
 				 }
-				 count++;
+			}
 				 sleep_ms(500);
+			
 			}
 		}
 }
