@@ -4179,7 +4179,7 @@
 			(uuid "1443d2d5-7505-4ff9-af34-37ccc248941c")
 		)
 		(instances
-			(project ""
+			(project "controller"
 				(path "/9807df40-3c7d-49e8-96b6-aee8d7a0a969"
 					(reference "#PWR013")
 					(unit 1)
@@ -4246,7 +4246,7 @@
 			(uuid "f28a879c-5c1b-4eb4-b13d-0b2fae413f59")
 		)
 		(instances
-			(project ""
+			(project "controller"
 				(path "/9807df40-3c7d-49e8-96b6-aee8d7a0a969"
 					(reference "#PWR08")
 					(unit 1)
@@ -4312,7 +4312,7 @@
 			(uuid "f00aecf7-40f2-4fcc-a9f7-083f39eb67ef")
 		)
 		(instances
-			(project ""
+			(project "controller"
 				(path "/9807df40-3c7d-49e8-96b6-aee8d7a0a969"
 					(reference "#PWR01")
 					(unit 1)
@@ -4378,7 +4378,7 @@
 			(uuid "fa114015-fcfa-4901-a06b-b99bac8d2361")
 		)
 		(instances
-			(project ""
+			(project "controller"
 				(path "/9807df40-3c7d-49e8-96b6-aee8d7a0a969"
 					(reference "#PWR02")
 					(unit 1)
@@ -4444,7 +4444,7 @@
 			(uuid "2b243fec-cbd8-4eb7-b38a-305af5bf9e82")
 		)
 		(instances
-			(project ""
+			(project "controller"
 				(path "/9807df40-3c7d-49e8-96b6-aee8d7a0a969"
 					(reference "#PWR015")
 					(unit 1)
@@ -4514,7 +4514,7 @@
 			(uuid "f4fe6241-3c18-4c0b-bfce-ec2ac446b7b2")
 		)
 		(instances
-			(project ""
+			(project "controller"
 				(path "/9807df40-3c7d-49e8-96b6-aee8d7a0a969"
 					(reference "SW1")
 					(unit 1)
@@ -4578,7 +4578,7 @@
 			(uuid "3a39de1a-afd1-4593-8d8d-7a55f9e12ee7")
 		)
 		(instances
-			(project ""
+			(project "controller"
 				(path "/9807df40-3c7d-49e8-96b6-aee8d7a0a969"
 					(reference "H4")
 					(unit 1)
@@ -4645,7 +4645,7 @@
 			(uuid "281c1f36-5adc-4620-89c0-52cd1d47ab31")
 		)
 		(instances
-			(project ""
+			(project "controller"
 				(path "/9807df40-3c7d-49e8-96b6-aee8d7a0a969"
 					(reference "#PWR05")
 					(unit 1)
@@ -4657,7 +4657,7 @@
 		(lib_id "Graphic:SYM_Radio_Waves_Small")
 		(at 41.91 121.92 0)
 		(unit 1)
-		(exclude_from_sim no)
+		(exclude_from_sim yes)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
@@ -4708,17 +4708,8 @@
 				(hide yes)
 			)
 		)
-		(property "Sim.Enable" "0"
-			(at 41.91 121.92 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
 		(instances
-			(project ""
+			(project "controller"
 				(path "/9807df40-3c7d-49e8-96b6-aee8d7a0a969"
 					(reference "#SYM1")
 					(unit 1)
@@ -4785,7 +4776,7 @@
 			(uuid "4d78b547-9f0f-44b1-a5ff-d92e582e776b")
 		)
 		(instances
-			(project ""
+			(project "controller"
 				(path "/9807df40-3c7d-49e8-96b6-aee8d7a0a969"
 					(reference "H2")
 					(unit 1)
@@ -4918,7 +4909,7 @@
 			(uuid "a0bb91ae-1dbe-4a50-a9e7-0521be23c3c0")
 		)
 		(instances
-			(project ""
+			(project "controller"
 				(path "/9807df40-3c7d-49e8-96b6-aee8d7a0a969"
 					(reference "#PWR014")
 					(unit 1)
@@ -4985,7 +4976,7 @@
 			(uuid "ca0a29e0-5a91-4ba0-a2b3-e718a6f7ab25")
 		)
 		(instances
-			(project ""
+			(project "controller"
 				(path "/9807df40-3c7d-49e8-96b6-aee8d7a0a969"
 					(reference "#PWR06")
 					(unit 1)
@@ -5169,7 +5160,7 @@
 			(uuid "78f5d8bd-aa5b-48a2-a43c-4df339a7d2ab")
 		)
 		(instances
-			(project ""
+			(project "controller"
 				(path "/9807df40-3c7d-49e8-96b6-aee8d7a0a969"
 					(reference "A1")
 					(unit 1)
@@ -5233,7 +5224,7 @@
 			(uuid "ca9f907f-490c-4443-b39e-be07f207ea19")
 		)
 		(instances
-			(project ""
+			(project "controller"
 				(path "/9807df40-3c7d-49e8-96b6-aee8d7a0a969"
 					(reference "H3")
 					(unit 1)
@@ -5245,7 +5236,7 @@
 		(lib_id "Graphic:SYM_Radio_Waves_Large")
 		(at 53.34 121.92 0)
 		(unit 1)
-		(exclude_from_sim no)
+		(exclude_from_sim yes)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
@@ -5296,17 +5287,8 @@
 				(hide yes)
 			)
 		)
-		(property "Sim.Enable" "0"
-			(at 53.34 121.92 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
 		(instances
-			(project ""
+			(project "controller"
 				(path "/9807df40-3c7d-49e8-96b6-aee8d7a0a969"
 					(reference "#SYM2")
 					(unit 1)
@@ -5373,7 +5355,7 @@
 			(uuid "9505dad5-e549-4225-ba9c-b1f19b91fdcc")
 		)
 		(instances
-			(project ""
+			(project "controller"
 				(path "/9807df40-3c7d-49e8-96b6-aee8d7a0a969"
 					(reference "#PWR03")
 					(unit 1)
@@ -5507,7 +5489,7 @@
 			(uuid "5da41054-2a0d-4541-8bd1-afb3a52ecf7f")
 		)
 		(instances
-			(project ""
+			(project "controller"
 				(path "/9807df40-3c7d-49e8-96b6-aee8d7a0a969"
 					(reference "#PWR04")
 					(unit 1)
@@ -5672,7 +5654,7 @@
 			(uuid "0bdd6e5b-8618-459a-a2d0-160bec7e2ff7")
 		)
 		(instances
-			(project ""
+			(project "controller"
 				(path "/9807df40-3c7d-49e8-96b6-aee8d7a0a969"
 					(reference "J6")
 					(unit 1)
@@ -5806,7 +5788,7 @@
 			(uuid "fd02ad83-f0e1-48f2-9edb-e9958aca477c")
 		)
 		(instances
-			(project ""
+			(project "controller"
 				(path "/9807df40-3c7d-49e8-96b6-aee8d7a0a969"
 					(reference "#PWR07")
 					(unit 1)
@@ -5879,7 +5861,7 @@
 			(uuid "9af29a32-4a4a-41cc-bbab-872656a47ef4")
 		)
 		(instances
-			(project ""
+			(project "controller"
 				(path "/9807df40-3c7d-49e8-96b6-aee8d7a0a969"
 					(reference "J3")
 					(unit 1)
@@ -5977,7 +5959,7 @@
 			(uuid "59b79717-bfe1-4c83-a5e9-2f15f60e9979")
 		)
 		(instances
-			(project ""
+			(project "controller"
 				(path "/9807df40-3c7d-49e8-96b6-aee8d7a0a969"
 					(reference "J7")
 					(unit 1)
@@ -6042,7 +6024,7 @@
 			(uuid "59abbb4b-715b-4f01-92bf-b7b79cd74608")
 		)
 		(instances
-			(project ""
+			(project "controller"
 				(path "/9807df40-3c7d-49e8-96b6-aee8d7a0a969"
 					(reference "J1")
 					(unit 1)
@@ -6109,7 +6091,7 @@
 			(uuid "9ab87676-447a-4eb2-acd4-510b75ae5cec")
 		)
 		(instances
-			(project ""
+			(project "controller"
 				(path "/9807df40-3c7d-49e8-96b6-aee8d7a0a969"
 					(reference "H1")
 					(unit 1)
@@ -6174,7 +6156,7 @@
 			(uuid "4a70e604-41c8-40e0-9d74-a1420b09de08")
 		)
 		(instances
-			(project ""
+			(project "controller"
 				(path "/9807df40-3c7d-49e8-96b6-aee8d7a0a969"
 					(reference "J2")
 					(unit 1)
