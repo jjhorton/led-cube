@@ -43,7 +43,7 @@ int main() {
     ws2812_program_init(pio, sm, offset, PIN_TX, 800000, false);
 
     int t = 0;
-		int len = 256;
+		int len = 512;
 
 		while(1) {
 
