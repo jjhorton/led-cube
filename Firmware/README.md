@@ -1,0 +1,120 @@
+# LED Cube FPGA Firmware
+
+Board-agnostic SystemVerilog for driving the 8x8x8 WS2812 RGB LED cube from an
+FPGA. Pixel data arrives over a UART, is held in a triple-buffered framebuffer,
+and is continuously refreshed onto one or more WS2812 chains.
+
+Everything FPGA-related lives in this folder. It is built from the top-level
+`Makefile` and tested with Verilator.
+
+```
+            uart_rx                                                led_dout[NUM_CHAINS-1:0]
+               |                                                          ^
+        +------v------+  wr_en/addr/data  +--------------+  rd_idx  +-----+---------+
+        |  serial_rx  |------------------>| frame_memory |<---------| ws2812_driver |
+        |  (uart_rx)  |------ show ------>|  (3 banks)   |--------->|  (ws2812_tx)  |
+        +-------------+                   +--------------+  rd_data +---------------+
+                                                 ^                          |
+                                                 +------- frame_sync -------+
+                                     led_cube_top
+```
+
+## Layout
+
+| Path | Contents |
+|------|----------|
+| `rtl/led_cube_top.sv`  | Top level that connects the three subsystems |
+| `rtl/serial_rx.sv`     | **Serial receiver** subsystem: UART + command parser |
+| `rtl/uart_rx.sv`       | 8N1 UART receiver (used by `serial_rx`) |
+| `rtl/frame_memory.sv`  | **Memory controller** subsystem: triple-buffered framebuffer |
+| `rtl/ws2812_driver.sv` | **WS2812 driver** subsystem: frame sequencing for N parallel chains |
+| `rtl/ws2812_tx.sv`     | Single-chain WS2812 serialiser (used by `ws2812_driver`) |
+| `tb/`                  | Verilator C++ testbenches, one per subsystem plus end-to-end |
+| `tb/common/tb_common.h`| Shared WS2812 waveform decoder/checker, UART model, sim helpers |
+| `build/`               | Generated output (git-ignored) |
+
+The RTL uses no vendor primitives. It needs a synchronous active-high reset,
+and the block RAMs are inferred. Board-specific files (PLL, reset synchroniser,
+pin constraints) are intended to go in `boards/<board>/`, with a wrapper that
+instantiates `led_cube_top`.
+
+## Building
+
+Requirements: Verilator 5.x, a C++ compiler and GNU Make. Yosys is only needed for `make synth`.
+
+```bash
+make                 # lint + all testbenches
+make lint
+make test
+make list            # testbench variants
+make test-led_cube_top_8ch
+make test-serial_rx_1m TRACE=1   # VCD in build/sim-trace/serial_rx_1m/wave.vcd
+make synth                       # generic Yosys synthesis check
+make synth SYNTH_ARCH=ice40      # resource estimate with synth_ice40 (also ecp5, gowin, xilinx...)
+make synth NUM_CHAINS=8 CLK_HZ=48000000
+make clean
+```
+
+## Parameters (`led_cube_top`)
+
+| Parameter | Default | Meaning |
+|-----------|---------|---------|
+| `CLK_HZ`     | 12 000 000 | System clock. All timing is derived from this; keep it at least about 8 MHz |
+| `BAUD`       | 1 000 000  | UART baud rate (needs `CLK_HZ >= 4*BAUD`; 8x or more recommended) |
+| `NUM_LEDS`   | 512        | Total LEDs |
+| `NUM_CHAINS` | 1          | Parallel WS2812 outputs. `NUM_LEDS/NUM_CHAINS` must be a power of two |
+| `RESET_US`   | 300        | Latch (reset) low time after each frame; WS2812B parts need at least 280 µs |
+| `TIMEOUT_US` | 1000       | Serial parser returns to idle after this long without a byte |
+
+Pixel address = `chain * (NUM_LEDS / NUM_CHAINS) + position in chain`. With the
+default single chain this is `layer * 64 + position in layer`, the same order
+as the Pico test software.
+
+Refresh rate (from simulation): about 64 Hz with 1 chain, about 455 Hz with 8 chains.
+
+## Serial protocol
+
+8N1 UART. Multi-byte addresses are big-endian. Colours are sent as R, G, B; the
+driver converts them to the WS2812's GRB order.
+
+| Bytes | Command | Effect |
+|-------|---------|--------|
+| `01 AH AL R G B`    | SET_PIXEL   | Write one pixel at address `AH:AL` (addresses ≥ NUM_LEDS are ignored) |
+| `02` + `R G B` × NUM_LEDS | WRITE_FRAME | Write every pixel, starting at address 0 |
+| `03`                | SHOW        | Display what has been written. Takes effect at the next frame boundary |
+
+Unknown command bytes are ignored. If the host pauses for longer than
+`TIMEOUT_US`, the parser resynchronises.
+
+A full frame is 1 538 bytes, which takes about 15 ms at 1 Mbaud.
+
+## Memory controller behaviour
+
+`frame_memory` rotates three banks between three roles: **front** (being
+displayed), **ready** (shown but waiting for a frame boundary) and **write**
+(receiving pixels).
+
+- **SHOW** makes the write bank the ready bank.
+- **At the start of each vertical blank** (`frame_sync` from the driver), a ready bank becomes the front bank.
+- **Writes never touch the displayed frame**, so there is no tearing, and the UART never has to wait.
+- **A second SHOW before the frame boundary replaces the pending frame.** That frame is dropped, not queued.
+- **The bank handed back for writing holds an older frame, not the one on screen.** For animation, send a complete frame (WRITE_FRAME) before each SHOW.
+
+## Testbenches
+
+| Variant | What it checks |
+|---------|----------------|
+| `ws2812_tx_12mhz`, `ws2812_tx_100mhz` | Pixel data, WS2812B bit timing (T0H/T1H/T0L/T1L ±150 ns), latch at least 280 µs, back-to-back frames |
+| `serial_rx_1m`, `serial_rx_115k` | SET_PIXEL / WRITE_FRAME / SHOW, garbage bytes, out-of-range addresses, timeout resync |
+| `frame_memory_1ch`, `frame_memory_8ch` | Triple-buffer rotation, no writes to the front bank, chain address mapping |
+| `led_cube_top_1ch`, `led_cube_top_8ch` | End to end: UART frames in, every chain decoded, no torn frames, ends on the last frame |
+
+## Resource estimates (Yosys `synth_ice40`, 12 MHz, 1 Mbaud)
+
+| NUM_CHAINS | LUT4 | SB_RAM40_4K |
+|-----------:|-----:|------------:|
+| 1 | 317  | 12 |
+| 8 | 1386 | 16 |
+
+The 8-chain build does not fit an iCE40 HX1K (1280 LUTs), because each chain
+currently has its own timing counters.

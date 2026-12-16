@@ -1,0 +1,122 @@
+// frame_memory.sv  --  memory controller subsystem
+//
+// Triple-buffered framebuffer between the serial receiver (writer) and the
+// WS2812 driver (reader). Three banks rotate between three roles:
+//
+//   front : being displayed by the driver (never written)
+//   ready : a completed frame waiting to be displayed
+//   write : target of all pixel writes
+//
+//   show_req   : the write bank becomes the ready bank (and vice versa)
+//   frame_sync : at the start of the driver's vertical blank, a pending ready
+//                bank becomes the front bank
+//
+// Writes therefore never tear the displayed image, and the writer never has to
+// wait for the display. Note that the bank handed back to the writer after a
+// show is an older frame, so incremental updates should resend the full
+// frame (or every pixel that differs from it).
+//
+// Storage is one RAM per chain ("lane"), each 4 x LEDS_PER_CHAIN x 24 bits with
+// one write port and one synchronous read port, which infers block RAM on
+// common FPGA families. Bank 3 is unused.
+//
+// Pixel address mapping: wr_addr = chain * LEDS_PER_CHAIN + index.
+// Pixel format: {R[7:0], G[7:0], B[7:0]}.
+
+`default_nettype none
+
+module frame_memory #(
+    parameter integer NUM_LEDS       = 512,
+    parameter integer NUM_CHAINS     = 1,
+    // Derived - do not override
+    parameter integer LEDS_PER_CHAIN = NUM_LEDS / NUM_CHAINS,
+    parameter integer IDX_W          = $clog2(LEDS_PER_CHAIN),
+    parameter integer ADDR_W         = $clog2(NUM_LEDS)
+) (
+    input  wire                     clk,
+    input  wire                     rst,
+
+    // Write side (serial receiver)
+    input  wire                     wr_en,
+    input  wire [ADDR_W-1:0]        wr_addr,
+    input  wire [23:0]              wr_data,
+    input  wire                     show_req,
+
+    // Read side (WS2812 driver)
+    input  wire                     frame_sync,
+    input  wire [IDX_W-1:0]         rd_idx,
+    output wire [NUM_CHAINS*24-1:0] rd_data,
+
+    // Status: a shown frame is waiting for the next frame boundary
+    output wire                     show_pending
+);
+
+    generate
+        if (LEDS_PER_CHAIN * NUM_CHAINS != NUM_LEDS) begin : g_chk1
+            $error("frame_memory: NUM_LEDS must be a multiple of NUM_CHAINS");
+        end
+        if ((1 << IDX_W) != LEDS_PER_CHAIN) begin : g_chk2
+            $error("frame_memory: NUM_LEDS / NUM_CHAINS must be a power of two");
+        end
+    endgenerate
+
+    // ---------------------------------------------------------------------
+    // Bank rotation
+    // ---------------------------------------------------------------------
+    reg [1:0] front_bank, ready_bank, write_bank;
+    reg       ready_valid;
+
+    assign show_pending = ready_valid;
+
+    always @(posedge clk) begin
+        if (rst) begin
+            front_bank  <= 2'd0;
+            ready_bank  <= 2'd1;
+            write_bank  <= 2'd2;
+            ready_valid <= 1'b0;
+        end else begin : rotate
+            reg [1:0] f, r, w;
+            reg       v;
+            f = front_bank; r = ready_bank; w = write_bank; v = ready_valid;
+
+            if (frame_sync && v) begin      // present the ready frame
+                {f, r} = {r, f};
+                v = 1'b0;
+            end
+            if (show_req) begin             // publish the write bank
+                {w, r} = {r, w};
+                v = 1'b1;
+            end
+
+            front_bank  <= f;
+            ready_bank  <= r;
+            write_bank  <= w;
+            ready_valid <= v;
+        end
+    end
+
+    // ---------------------------------------------------------------------
+    // Storage: one RAM per chain
+    // ---------------------------------------------------------------------
+    wire [ADDR_W-1:0] wr_lane = wr_addr >> IDX_W;
+    wire [IDX_W-1:0]  wr_idx  = wr_addr[IDX_W-1:0];
+
+    genvar c;
+    generate
+        for (c = 0; c < NUM_CHAINS; c = c + 1) begin : g_lane
+            reg [23:0] mem [0:4*LEDS_PER_CHAIN-1];
+            reg [23:0] q;
+
+            always @(posedge clk) begin
+                if (wr_en && wr_lane == ADDR_W'(c))
+                    mem[{write_bank, wr_idx}] <= wr_data;
+                q <= mem[{front_bank, rd_idx}];
+            end
+
+            assign rd_data[c*24 +: 24] = q;
+        end
+    endgenerate
+
+endmodule
+
+`default_nettype wire
