@@ -1,6 +1,9 @@
 // tb_common.h - shared helpers for the Verilator testbenches.
 //
-//   Sim<T>        : clocked wrapper around a Verilated model (+ optional VCD)
+//   Sim<T>        : clocked wrapper around a Verilated model. When built with
+//                   -DTRACE (make wave-<test>) it writes a VCD of every signal
+//                   to the path given by +vcd=<path> (default wave.vcd), with
+//                   timestamps in real picoseconds derived from CLK_HZ.
 //   Ws2812Decoder : decodes a WS2812 data line and checks it against the
 //                   WS2812B datasheet timing
 //   UartTx        : bit-level 8N1 UART transmitter model
@@ -10,9 +13,6 @@
 #include <verilated.h>
 #ifdef TRACE
 #include <verilated_vcd_c.h>
-#ifndef TRACE_FILE
-#define TRACE_FILE "wave.vcd"
-#endif
 #endif
 
 #include <cmath>
@@ -20,6 +20,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <deque>
 #include <memory>
 #include <string>
@@ -71,9 +72,16 @@ class Sim {
 #endif
         top.reset(new T{ctx.get()});
 #ifdef TRACE
+        std::string path = "wave.vcd";
+        const char *arg = ctx->commandArgsPlusMatch("vcd=");
+        if (arg && *arg) path = std::string(arg).substr(std::strlen("+vcd="));
         vcd.reset(new VerilatedVcdC);
         top->trace(vcd.get(), 99);
-        vcd->open(TRACE_FILE);
+        vcd->set_time_unit("1ps");
+        vcd->set_time_resolution("1ps");
+        vcd->open(path.c_str());
+        vcd->dump(0);
+        std::printf("  VCD: %s\n", path.c_str());
 #endif
         top->clk = 0;
         top->eval();
@@ -106,10 +114,16 @@ class Sim {
     }
 
   private:
+    // Simulation time in ps: half-cycles * half the clock period, computed
+    // from the running count so non-integer periods do not accumulate error.
+    uint64_t half_cycles_ = 0;
     void dump() {
-        ctx->timeInc(1);
+        half_cycles_++;
+        uint64_t t = uint64_t(std::llround(half_cycles_ * (1e12 / 2.0) / CLK_HZ));
+        if (t <= ctx->time()) t = ctx->time() + 1;
+        ctx->time(t);
 #ifdef TRACE
-        vcd->dump(ctx->time());
+        vcd->dump(t);
 #endif
     }
 };

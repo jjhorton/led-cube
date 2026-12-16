@@ -48,7 +48,9 @@ make lint
 make test
 make list            # testbench variants
 make test-led_cube_top_8ch
-make test-serial_rx_1m TRACE=1   # VCD in build/sim-trace/serial_rx_1m/wave.vcd
+make waves                       # serial + WS2812 testbenches with VCDs in build/waves/
+make wave-serial_rx_1m           # one testbench with a VCD: build/waves/serial_rx_1m.vcd
+make view-ws2812_tx_12mhz        # same, then open it in GTKWave
 make synth                       # generic Yosys synthesis check
 make synth SYNTH_ARCH=ice40      # resource estimate with synth_ice40 (also ecp5, gowin, xilinx...)
 make synth NUM_CHAINS=8 CLK_HZ=48000000
@@ -134,6 +136,33 @@ displayed), **ready** (shown but waiting for a frame boundary) and **write**
 | `frame_memory_1ch`, `frame_memory_8ch` | Triple-buffer rotation, no writes to the front bank, logical-to-chain mapping with odd layers rotated, including a fixed table of known positions |
 | `frame_memory_linear` | The same checks with `ROTATE_ODD_LAYERS=0` |
 | `led_cube_top_1ch`, `led_cube_top_8ch` | End to end: UART frames in, every chain decoded in wiring order, no torn frames, ends on the last frame |
+
+## Waveforms
+
+`make wave-<test>` builds a traced copy of a testbench in `build/sim-trace/`,
+runs it, and writes every signal in the design to `build/waves/<test>.vcd`.
+`make waves` does this for the serial and WS2812 testbenches. The normal
+`make test` runs are built without tracing, so they stay fast.
+
+VCD timestamps are real time, based on `CLK_HZ`, with 1 ps resolution. This
+means WS2812 pulse widths and UART bit times can be measured directly in a
+waveform viewer. For example, at 12 MHz the WS2812 high times are 417 ns and
+833 ns.
+
+A traced testbench binary also accepts `+vcd=<path>` to write the dump
+somewhere else.
+
+Approximate VCD sizes:
+
+| Test | VCD size |
+|------|---------:|
+| `ws2812_tx_12mhz`     |   2 MB |
+| `ws2812_tx_100mhz`    |  21 MB |
+| `serial_rx_1m`        |  11 MB |
+| `serial_rx_115k`      |  96 MB |
+| `frame_memory_*`      | < 1 MB each |
+| `led_cube_top_1ch`    |  46 MB |
+| `led_cube_top_8ch`    | 154 MB |
 
 ## Resource estimates (Yosys `synth_ice40`, 12 MHz, 1 Mbaud)
 
