@@ -14,6 +14,7 @@
 #   make clean
 #
 # Options:
+#   A7_FLOW=vivado       A7-Lite toolchain: vivado (default) or openxc7
 #   SYNTH_ARCH=generic   or ice40, ecp5, gowin, xilinx ... (uses synth_<arch>)
 #   CLK_HZ, BAUD, NUM_LEDS, NUM_CHAINS, ROTATE_ODD_LAYERS
 #                        top-level parameters for lint/synth
@@ -77,13 +78,14 @@ $(eval $(call testbench,led_cube_top_8ch, led_cube_top, CLK_HZ=50000000 BAUD=300
 
 # ---------------------------------------------------------------------------
 .PHONY: all lint test waves synth list clean help boards \
-        board-icebreaker prog-icebreaker board-a7lite prog-a7lite
+        board-icebreaker prog-icebreaker board-a7lite prog-a7lite \
+        board-a7lite-vivado board-a7lite-openxc7 chipdb
 .DEFAULT_GOAL := all
 
 all: lint test
 
 help:
-	@sed -n '3,19p' Makefile | sed 's/^# \{0,1\}//'
+	@sed -n '3,20p' Makefile | sed 's/^# \{0,1\}//'
 
 list:
 	@$(foreach t,$(TESTS),echo "test-$(t)  ($($(t)_TOP): $($(t)_PARAMS))";)
@@ -202,24 +204,35 @@ $(IB_OUT)/icebreaker.bin: $(IB_OUT)/icebreaker.asc
 prog-icebreaker: board-icebreaker
 	$(ICEPROG) $(IB_OUT)/icebreaker.bin
 
-# MicroPhase A7-Lite (XC7A35T-FGG484): Vivado batch build, openFPGALoader.
-# Vivado is taken from PATH, else the newest /tools/Xilinx/Vivado/*/bin/vivado.
-VIVADO         ?= $(or $(shell command -v vivado 2>/dev/null),$(lastword $(sort $(wildcard /tools/Xilinx/Vivado/*/bin/vivado))))
+# MicroPhase A7-Lite (XC7A35T-FGG484), programmed with openFPGALoader.
+# Two toolchains, chosen with A7_FLOW; each builds into its own directory:
+#   vivado  : Vivado batch build        -> build/boards/a7lite-vivado/a7lite.bit
+#   openxc7 : Yosys + nextpnr-xilinx    -> build/boards/a7lite-openxc7/a7lite.bit
+A7_FLOW        ?= vivado
 OPENFPGALOADER ?= openFPGALoader
 A7_CABLE       ?= ft232
 A7_PART        := xc7a35tfgg484-1
-A7_OUT         := $(BOARD_OUT)/a7lite
 A7_SRCS        := $(RTL) $(BOARD_COMMON) $(BOARD_DIR)/a7lite/a7lite_top.sv
 A7_XDC         := $(BOARD_DIR)/a7lite/a7lite.xdc
-A7_TCL         := $(BOARD_DIR)/a7lite/build.tcl
 
-board-a7lite: $(A7_OUT)/a7lite.bit
-	@grep -E '^\| (Slice LUTs|Slice Registers|Block RAM Tile) ' $(A7_OUT)/utilization.rpt \
+board-a7lite: board-a7lite-$(A7_FLOW)
+
+prog-a7lite: board-a7lite
+	$(OPENFPGALOADER) -c $(A7_CABLE) $(BOARD_OUT)/a7lite-$(A7_FLOW)/a7lite.bit
+
+# --- Vivado ----------------------------------------------------------------
+# Vivado is taken from PATH, else the newest /tools/Xilinx/Vivado/*/bin/vivado.
+VIVADO   ?= $(or $(shell command -v vivado 2>/dev/null),$(lastword $(sort $(wildcard /tools/Xilinx/Vivado/*/bin/vivado))))
+A7V_OUT  := $(BOARD_OUT)/a7lite-vivado
+A7_TCL   := $(BOARD_DIR)/a7lite/build.tcl
+
+board-a7lite-vivado: $(A7V_OUT)/a7lite.bit
+	@grep -E '^\| (Slice LUTs|Slice Registers|Block RAM Tile) ' $(A7V_OUT)/utilization.rpt \
 		| awk -F'|' '{k=$$2; gsub(/ /,"",k)} !seen[k]++'
-	@grep -E '^Worst negative slack' $(A7_OUT)/vivado.log | tail -1
-	@echo "board-a7lite: $<"
+	@grep -E '^Worst negative slack' $(A7V_OUT)/vivado.log | tail -1
+	@echo "board-a7lite (vivado): $<"
 
-$(A7_OUT)/a7lite.bit: $(A7_SRCS) $(A7_XDC) $(A7_TCL) Makefile
+$(A7V_OUT)/a7lite.bit: $(A7_SRCS) $(A7_XDC) $(BOARD_DIR)/a7lite/a7lite_vivado.xdc $(A7_TCL) Makefile
 	@test -n "$(VIVADO)" || { echo "Vivado not found: set VIVADO=/path/to/vivado"; exit 1; }
 	@mkdir -p $(@D)
 	@echo "VIVADO a7lite ($(VIVADO), log: $(@D)/vivado.log)"
@@ -228,8 +241,60 @@ $(A7_OUT)/a7lite.bit: $(A7_SRCS) $(A7_XDC) $(A7_TCL) Makefile
 		-tclargs $(abspath $(@D)) $(A7_PART) $(abspath $(A7_XDC)) $(abspath $(A7_SRCS)) \
 		> /dev/null || { tail -30 vivado.log; exit 1; }
 
-prog-a7lite: board-a7lite
-	$(OPENFPGALOADER) -c $(A7_CABLE) $(A7_OUT)/a7lite.bit
+# --- openXC7 ---------------------------------------------------------------
+# Yosys synth_xilinx -> nextpnr-xilinx -> fasm2frames -> xc7frames2bit.
+# Defaults match the openxc7 snap (snap install openxc7 --classic). The
+# chip database is generated once per part into build/chipdb/ (CHIPDB_DIR).
+OPENXC7_PREFIX ?= /snap/openxc7/current
+PRJXRAY_DB     ?= $(OPENXC7_PREFIX)/opt/nextpnr-xilinx/external/prjxray-db
+NEXTPNR_XILINX_PYTHON ?= $(OPENXC7_PREFIX)/opt/nextpnr-xilinx/python
+# Plain names if on PATH (e.g. snap aliases), else the snap's openxc7.<tool>.
+openxc7_tool    = $(or $(shell command -v $(1) 2>/dev/null),openxc7.$(1))
+NEXTPNR_XILINX ?= $(call openxc7_tool,nextpnr-xilinx)
+BBASM          ?= $(call openxc7_tool,bbasm)
+FASM2FRAMES    ?= $(call openxc7_tool,fasm2frames)
+XC7FRAMES2BIT  ?= $(call openxc7_tool,xc7frames2bit)
+PYTHON         ?= python3
+CHIPDB_DIR     ?= $(BUILD)/chipdb
+A7X_OUT        := $(BOARD_OUT)/a7lite-openxc7
+A7X_CHIPDB     := $(CHIPDB_DIR)/$(A7_PART).bin
+
+chipdb: $(A7X_CHIPDB)
+
+board-a7lite-openxc7: $(A7X_OUT)/a7lite.bit
+	@grep -m4 -E '^Info:[[:space:]]+(SLICE_LUTX|SLICE_FFX|RAMB18E1|RAMB36E1):' $(A7X_OUT)/nextpnr.log
+	@grep -E 'Max frequency for clock' $(A7X_OUT)/nextpnr.log | tail -1
+	@echo "board-a7lite (openxc7): $<"
+
+# One-off: export the device from the Project X-Ray database (several
+# minutes), then assemble it into nextpnr-xilinx's binary chipdb.
+$(CHIPDB_DIR)/%.bin:
+	@mkdir -p $(@D)
+	@echo "CHIPDB $* (one-off, takes several minutes)"
+	@$(PYTHON) $(NEXTPNR_XILINX_PYTHON)/bbaexport.py --device $* --bba $(@D)/$*.bba \
+		> $(@D)/$*.bbaexport.log 2>&1 || { tail -20 $(@D)/$*.bbaexport.log; exit 1; }
+	@$(BBASM) -l $(@D)/$*.bba $@
+	@rm -f $(@D)/$*.bba
+
+$(A7X_OUT)/a7lite.json: $(A7_SRCS) Makefile
+	@mkdir -p $(@D)
+	@echo "YOSYS a7lite (openxc7)"
+	@$(YOSYS) -q -l $(@D)/yosys.log -p "read_verilog -sv $(A7_SRCS); \
+		synth_xilinx -flatten -abc9 -arch xc7 -top a7lite_top; write_json $@"
+
+$(A7X_OUT)/a7lite.fasm: $(A7X_OUT)/a7lite.json $(A7X_CHIPDB) $(A7_XDC)
+	@echo "NEXTPNR-XILINX a7lite"
+	@$(NEXTPNR_XILINX) -q --chipdb $(A7X_CHIPDB) --xdc $(A7_XDC) --json $< \
+		--fasm $@ --freq 50 --log $(@D)/nextpnr.log \
+		|| { tail -20 $(@D)/nextpnr.log; exit 1; }
+
+$(A7X_OUT)/a7lite.frames: $(A7X_OUT)/a7lite.fasm
+	@$(FASM2FRAMES) --part $(A7_PART) --db-root $(PRJXRAY_DB)/artix7 $< > $@ \
+		2> $(@D)/fasm2frames.log || { cat $(@D)/fasm2frames.log; exit 1; }
+
+$(A7X_OUT)/a7lite.bit: $(A7X_OUT)/a7lite.frames
+	@$(XC7FRAMES2BIT) --part_file $(PRJXRAY_DB)/artix7/$(A7_PART)/part.yaml \
+		--part_name $(A7_PART) --frm_file $< --output_file $@
 
 clean:
 	rm -rf $(BUILD)

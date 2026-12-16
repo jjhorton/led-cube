@@ -13,6 +13,8 @@ foreach f $sources {
     read_verilog -sv $f
 }
 read_xdc $xdc
+# Vivado-only settings (configuration, drive strength, false paths)
+read_xdc [file join [file dirname [info script]] a7lite_vivado.xdc]
 
 synth_design -top a7lite_top -part $part
 write_checkpoint -force $out_dir/post_synth.dcp

@@ -70,25 +70,58 @@ make clean
 | Reset | power-on, plus hold the user button | power-on |
 | Heartbeat LED (toggles every 32 frames) | green LED | M18 |
 | UART error LED (0.1 s per framing error) | red LED | N18 |
-| Toolchain | Yosys + nextpnr-ice40 + icepack | Vivado (batch, non-project) |
+| Toolchain | Yosys + nextpnr-ice40 + icepack | Vivado (default) or openXC7 (`A7_FLOW=openxc7`) |
 | Programmer | `iceprog` | `openFPGALoader -c ft232` |
-| Resources | 542 of 5280 LCs, 12 of 30 BRAM, Fmax 44 MHz | 200 LUTs, 231 FFs, 1.5 of 50 BRAM, +14.4 ns slack |
+| Resources | 542 of 5280 LCs, 12 of 30 BRAM, Fmax 44 MHz | Vivado: 200 LUTs, 231 FFs, 1.5 of 50 BRAM, +14.4 ns slack. openXC7: 464 LUTs, 257 FFs, 3 RAMB18, Fmax 197 MHz |
 
 ```bash
 make board-icebreaker      # build/boards/icebreaker/icebreaker.bin
 make prog-icebreaker       # build, then program with iceprog
-make board-a7lite          # build/boards/a7lite/a7lite.bit (+ timing/utilisation reports)
-make prog-a7lite           # build, then program with openFPGALoader
-make boards                # both
+make board-a7lite          # Vivado: build/boards/a7lite-vivado/a7lite.bit (+ reports)
+make board-a7lite A7_FLOW=openxc7   # openXC7: build/boards/a7lite-openxc7/a7lite.bit
+make prog-a7lite           # build, then program with openFPGALoader (also takes A7_FLOW)
+make boards                # iCEBreaker + A7-Lite (with A7_FLOW)
+make chipdb                # just the openXC7 chip database (one-off)
 ```
 
 The iCEBreaker build uses `nextpnr-ice40` from `PATH`; override with
 `NEXTPNR_ICE40=...`.
 
-The A7-Lite build uses `vivado` from `PATH`, or the newest
-`/tools/Xilinx/Vivado/*/bin/vivado` if it isn't on `PATH`. Override with
-`VIVADO=...`, and choose the programmer cable with `A7_CABLE=...`. The build
-fails if timing is not met.
+The A7-Lite has two toolchains, chosen with `A7_FLOW`. Each builds into its own
+directory. Choose the programmer cable with `A7_CABLE=...`.
+
+- **Vivado** (`A7_FLOW=vivado`, the default) uses `vivado` from `PATH`, or the
+  newest `/tools/Xilinx/Vivado/*/bin/vivado` if it isn't on `PATH`. Override
+  with `VIVADO=...`. The build fails if timing is not met.
+- **openXC7** (`A7_FLOW=openxc7`) runs Yosys `synth_xilinx`, then
+  nextpnr-xilinx, then `fasm2frames` and `xc7frames2bit`.
+  - **Install:** `sudo snap install openxc7 --classic`. Tools are found by
+    their plain names (for example `nextpnr-xilinx`, if you've added snap
+    aliases), otherwise as `openxc7.<tool>`.
+  - **Chip database:** generated from the Project X-Ray data into
+    `build/chipdb/` the first time it's needed. That takes about 1.5 minutes
+    and 2 GB of RAM, and gives a 92 MB file. After that, builds take seconds.
+  - **Timing:** nextpnr-xilinx's timing analysis is less thorough than
+    Vivado's, so treat the Vivado result as the reference.
+
+Constraints: `boards/a7lite/a7lite.xdc` (pins and clock) is shared by both
+flows, so it stays in the simple form nextpnr-xilinx can read.
+Vivado-only settings (configuration voltage, compression, drive strength,
+false paths) are in `a7lite_vivado.xdc`, which `build.tcl` loads.
+
+### CI bitstreams
+
+The **Build FPGA Bitstreams** GitHub workflow
+(`.github/workflows/firmware-bitstreams.yml`) builds both open-source flows on
+every pull request or `master` push that touches `Firmware/`. It uploads the
+results as workflow artifacts:
+
+- **`icebreaker-bitstream`**: `icebreaker.bin` and the build logs, built with
+  the OSS CAD Suite.
+- **`a7lite-openxc7-bitstream`**: `a7lite.bit` and the build logs, built with
+  the openxc7 snap. The chip database is cached between runs.
+
+The Vivado flow is not run in CI.
 
 `make lint` also lints both board wrappers. To change a board's UART speed,
 set the `BAUD` parameter in its `*_top.sv`.
