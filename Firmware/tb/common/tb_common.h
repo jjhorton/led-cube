@@ -230,6 +230,20 @@ class UartTx {
     double t_ = 0;
 };
 
+// Cube wiring: one chain through the layers in order, every odd layer's panel
+// rotated 180 degrees. Maps a logical address (layer*LAYER_LEDS + pos) to its
+// position along the physical chain; the mapping is its own inverse.
+#ifndef LAYER_LEDS
+#define LAYER_LEDS 64
+#endif
+#ifndef ROTATE_ODD_LAYERS
+#define ROTATE_ODD_LAYERS 1
+#endif
+static inline int chain_pos(int logical) {
+    if (ROTATE_ODD_LAYERS && (logical / LAYER_LEDS) % 2) return logical ^ (LAYER_LEDS - 1);
+    return logical;
+}
+
 static inline uint32_t rgb_to_grb(uint32_t rgb) {
     return ((rgb & 0x00ff00) << 8) | ((rgb & 0xff0000) >> 8) | (rgb & 0xff);
 }

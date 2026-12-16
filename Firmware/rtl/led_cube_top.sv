@@ -7,9 +7,12 @@
 // Board wrappers (clock generation, reset synchronisation, pin mapping) live
 // outside this file and instantiate this module.
 //
-// Pixel address = chain * (NUM_LEDS / NUM_CHAINS) + position in chain.
-// With the default single chain, address = layer * 64 + position in layer,
-// matching the Pico test software.
+// Pixel addresses received over serial are logical cube coordinates:
+//   address = layer * LAYER_LEDS + position in layer   (z*64 + y*8 + x)
+// The hardware is a single 512-LED chain running through the layers in order,
+// with every odd layer's panel rotated 180 degrees (ROTATE_ODD_LAYERS = 1), so
+// LED 0 and LED 63 of a layer swap places from one layer to the next.
+// frame_memory converts logical addresses to chain positions.
 
 `default_nettype none
 
@@ -18,6 +21,8 @@ module led_cube_top #(
     parameter integer BAUD       = 1_000_000,
     parameter integer NUM_LEDS   = 512,
     parameter integer NUM_CHAINS = 1,
+    parameter integer LAYER_LEDS = 64,
+    parameter integer ROTATE_ODD_LAYERS = 1,
     parameter integer RESET_US   = 300,
     parameter integer TIMEOUT_US = 1000
 ) (
@@ -67,8 +72,10 @@ module led_cube_top #(
     // ---------------------------------------------------------------------
     /* verilator lint_off PINCONNECTEMPTY */
     frame_memory #(
-        .NUM_LEDS   (NUM_LEDS),
-        .NUM_CHAINS (NUM_CHAINS)
+        .NUM_LEDS          (NUM_LEDS),
+        .NUM_CHAINS        (NUM_CHAINS),
+        .LAYER_LEDS        (LAYER_LEDS),
+        .ROTATE_ODD_LAYERS (ROTATE_ODD_LAYERS)
     ) u_frame_memory (
         .clk          (clk),
         .rst          (rst),

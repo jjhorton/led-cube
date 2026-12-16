@@ -2,7 +2,8 @@
 //
 // Checks that writes never reach the displayed (front) bank, that a show only
 // takes effect on frame_sync, that a second show before frame_sync replaces
-// the pending frame, and the chain/lane address mapping.
+// the pending frame, and the logical -> chain address mapping (odd layers
+// rotated 180 degrees) including the lane split for multiple chains.
 #include "Vdut.h"
 
 #define CLK_HZ 1   // frame_memory has no timing; tb_common.h needs a value
@@ -45,7 +46,7 @@ int main(int argc, char **argv) {
             sim.tick();                                  // 1-cycle read latency
             for (int c = 0; c < NUM_CHAINS; c++) {
                 uint32_t got = bits24(d->rd_data, c * 24);
-                uint32_t exp = img[c * LPC + i];
+                uint32_t exp = img[chain_pos(c * LPC + i)];
                 if (got != exp && bad++ < 5)
                     chk.fail("%s: chain %d idx %d got %06x expected %06x", what, c, i, got, exp);
             }
@@ -80,7 +81,33 @@ int main(int argc, char **argv) {
     pulse(false, true);
     check_front(A, "A displayed after next frame_sync");
 
-    std::printf("  NUM_LEDS=%d NUM_CHAINS=%d, %llu cycles\n", NUM_LEDS, NUM_CHAINS,
+    // Explicit wiring check for the 8x8x8 cube, independent of chain_pos():
+    // {logical address, expected position along the chain}.
+    if (NUM_LEDS == 512 && LAYER_LEDS == 64) {
+        static const int table[][2] = {
+            {0, 0},   {1, 1},     {63, 63},   // layer 0: as wired
+            {64, 127}, {65, 126}, {127, 64},  // layer 1: rotated 180 degrees
+            {128, 128}, {191, 191},           // layer 2: as wired
+            {448, 511}, {511, 448},           // layer 7: rotated
+        };
+        std::vector<uint32_t> img(NUM_LEDS, 0);
+        for (auto &t : table) img[t[0]] = 0x100000u | uint32_t(t[0]);   // unique marker
+        write_image(img);
+        pulse(true, false);
+        pulse(false, true);
+        for (auto &t : table) {
+            int phys = ROTATE_ODD_LAYERS ? t[1] : t[0];
+            d->rd_idx = phys % LPC;
+            sim.tick();
+            uint32_t got = bits24(d->rd_data, (phys / LPC) * 24);
+            if (got != img[t[0]])
+                chk.fail("logical %d: chain position %d holds %06x, expected %06x", t[0], phys,
+                         got, img[t[0]]);
+        }
+    }
+
+    std::printf("  NUM_LEDS=%d NUM_CHAINS=%d ROTATE_ODD_LAYERS=%d, %llu cycles\n", NUM_LEDS,
+                NUM_CHAINS, ROTATE_ODD_LAYERS,
                 (unsigned long long)sim.cycles);
     return chk.finish("tb_frame_memory");
 }

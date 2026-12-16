@@ -10,7 +10,8 @@
 # Options:
 #   TRACE=1              dump build/sim-trace/<test>/wave.vcd
 #   SYNTH_ARCH=generic   or ice40, ecp5, gowin, xilinx ... (uses synth_<arch>)
-#   CLK_HZ, BAUD, NUM_LEDS, NUM_CHAINS   top-level parameters for lint/synth
+#   CLK_HZ, BAUD, NUM_LEDS, NUM_CHAINS, ROTATE_ODD_LAYERS
+#                        top-level parameters for lint/synth
 
 VERILATOR ?= verilator
 YOSYS     ?= yosys
@@ -32,7 +33,9 @@ CLK_HZ     ?= 12000000
 BAUD       ?= 1000000
 NUM_LEDS   ?= 512
 NUM_CHAINS ?= 1
-TOP_PARAMS := CLK_HZ=$(CLK_HZ) BAUD=$(BAUD) NUM_LEDS=$(NUM_LEDS) NUM_CHAINS=$(NUM_CHAINS)
+ROTATE_ODD_LAYERS ?= 1
+TOP_PARAMS := CLK_HZ=$(CLK_HZ) BAUD=$(BAUD) NUM_LEDS=$(NUM_LEDS) NUM_CHAINS=$(NUM_CHAINS) \
+              ROTATE_ODD_LAYERS=$(ROTATE_ODD_LAYERS)
 
 SYNTH_ARCH ?= generic
 
@@ -64,10 +67,11 @@ $(eval $(call testbench,ws2812_tx_12mhz,  ws2812_tx,    CLK_HZ=12000000))
 $(eval $(call testbench,ws2812_tx_100mhz, ws2812_tx,    CLK_HZ=100000000))
 $(eval $(call testbench,serial_rx_1m,     serial_rx,    CLK_HZ=12000000 BAUD=1000000 NUM_LEDS=512 TIMEOUT_US=1000))
 $(eval $(call testbench,serial_rx_115k,   serial_rx,    CLK_HZ=12000000 BAUD=115200 NUM_LEDS=512 TIMEOUT_US=1000))
-$(eval $(call testbench,frame_memory_1ch, frame_memory, NUM_LEDS=512 NUM_CHAINS=1))
-$(eval $(call testbench,frame_memory_8ch, frame_memory, NUM_LEDS=512 NUM_CHAINS=8))
-$(eval $(call testbench,led_cube_top_1ch, led_cube_top, CLK_HZ=12000000 BAUD=1000000 NUM_LEDS=512 NUM_CHAINS=1))
-$(eval $(call testbench,led_cube_top_8ch, led_cube_top, CLK_HZ=50000000 BAUD=3000000 NUM_LEDS=512 NUM_CHAINS=8))
+$(eval $(call testbench,frame_memory_1ch, frame_memory, NUM_LEDS=512 NUM_CHAINS=1 LAYER_LEDS=64 ROTATE_ODD_LAYERS=1))
+$(eval $(call testbench,frame_memory_8ch, frame_memory, NUM_LEDS=512 NUM_CHAINS=8 LAYER_LEDS=64 ROTATE_ODD_LAYERS=1))
+$(eval $(call testbench,frame_memory_linear, frame_memory, NUM_LEDS=512 NUM_CHAINS=1 LAYER_LEDS=64 ROTATE_ODD_LAYERS=0))
+$(eval $(call testbench,led_cube_top_1ch, led_cube_top, CLK_HZ=12000000 BAUD=1000000 NUM_LEDS=512 NUM_CHAINS=1 LAYER_LEDS=64 ROTATE_ODD_LAYERS=1))
+$(eval $(call testbench,led_cube_top_8ch, led_cube_top, CLK_HZ=50000000 BAUD=3000000 NUM_LEDS=512 NUM_CHAINS=8 LAYER_LEDS=64 ROTATE_ODD_LAYERS=1))
 
 # ---------------------------------------------------------------------------
 .PHONY: all lint test synth list clean help
@@ -76,7 +80,7 @@ $(eval $(call testbench,led_cube_top_8ch, led_cube_top, CLK_HZ=50000000 BAUD=300
 all: lint test
 
 help:
-	@sed -n '2,13p' Makefile | sed 's/^# \{0,1\}//'
+	@sed -n '2,14p' Makefile | sed 's/^# \{0,1\}//'
 
 list:
 	@$(foreach t,$(TESTS),echo "test-$(t)  ($($(t)_TOP): $($(t)_PARAMS))";)

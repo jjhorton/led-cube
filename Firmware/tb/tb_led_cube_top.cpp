@@ -3,7 +3,8 @@
 // Sends two full frames (WRITE_FRAME + SHOW) over the UART and decodes every
 // WS2812 chain. Every displayed frame must be exactly one of: the power-up
 // contents, image A or image B (no tearing), in that order, and the cube must
-// settle on image B.
+// settle on image B. Expected chain order follows the cube wiring (odd layers
+// rotated 180 degrees), see chain_pos().
 #include "Vdut.h"
 #include "tb_common.h"
 
@@ -57,7 +58,7 @@ int main(int argc, char **argv) {
             for (int k = 0; k < 2 && kind < 0; k++) {
                 bool match = true;
                 for (int i = 0; i < LPC && match; i++)
-                    match = fr[i] == rgb_to_grb(images[k][c * LPC + i]);
+                    match = fr[i] == rgb_to_grb(images[k][chain_pos(c * LPC + i)]);
                 if (match) kind = k + 1;
             }
             if (kind < 0 && f > 0 && prev > 0)

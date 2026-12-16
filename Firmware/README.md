@@ -62,13 +62,38 @@ make clean
 | `CLK_HZ`     | 12 000 000 | System clock. All timing is derived from this; keep it at least about 8 MHz |
 | `BAUD`       | 1 000 000  | UART baud rate (needs `CLK_HZ >= 4*BAUD`; 8x or more recommended) |
 | `NUM_LEDS`   | 512        | Total LEDs |
-| `NUM_CHAINS` | 1          | Parallel WS2812 outputs. `NUM_LEDS/NUM_CHAINS` must be a power of two |
+| `NUM_CHAINS` | 1          | Parallel WS2812 outputs. `NUM_LEDS/NUM_CHAINS` must be a power of two. The cube is wired as a single chain |
+| `LAYER_LEDS` | 64         | LEDs per layer (one 8x8 panel) |
+| `ROTATE_ODD_LAYERS` | 1   | Odd layers' panels are mounted rotated by 180° (see below) |
 | `RESET_US`   | 300        | Latch (reset) low time after each frame; WS2812B parts need at least 280 µs |
 | `TIMEOUT_US` | 1000       | Serial parser returns to idle after this long without a byte |
 
-Pixel address = `chain * (NUM_LEDS / NUM_CHAINS) + position in chain`. With the
-default single chain this is `layer * 64 + position in layer`, the same order
-as the Pico test software.
+## Cube wiring and pixel addresses
+
+The cube's data lines run through all 8 layers as **one chain of 512 LEDs**.
+Each layer's panel is rotated by 180° relative to the one below it. So on every
+odd layer (1, 3, 5, 7) the LEDs run in reverse order along the chain: the 1st
+and 64th LEDs swap positions from one layer to the next.
+
+Hosts don't need to know this. Pixel addresses sent over serial are
+**logical cube coordinates**:
+
+```
+address = z * 64 + y * 8 + x        (z = layer, 0 = first layer on the chain)
+```
+
+`frame_memory` converts each address to its position along the chain:
+
+| Layer | Chain position |
+|-------|----------------|
+| even (0, 2, 4, 6) | `z*64 + pos` |
+| odd (1, 3, 5, 7)  | `z*64 + (63 - pos)` |
+
+For example, logical 64 (layer 1, first LED) is the 128th LED along the chain
+(position 127), and logical 127 is position 64.
+
+Set `ROTATE_ODD_LAYERS=0` for a cube wired with every panel facing the same
+way.
 
 Refresh rate (from simulation): about 64 Hz with 1 chain, about 455 Hz with 8 chains.
 
@@ -106,14 +131,15 @@ displayed), **ready** (shown but waiting for a frame boundary) and **write**
 |---------|----------------|
 | `ws2812_tx_12mhz`, `ws2812_tx_100mhz` | Pixel data, WS2812B bit timing (T0H/T1H/T0L/T1L ±150 ns), latch at least 280 µs, back-to-back frames |
 | `serial_rx_1m`, `serial_rx_115k` | SET_PIXEL / WRITE_FRAME / SHOW, garbage bytes, out-of-range addresses, timeout resync |
-| `frame_memory_1ch`, `frame_memory_8ch` | Triple-buffer rotation, no writes to the front bank, chain address mapping |
-| `led_cube_top_1ch`, `led_cube_top_8ch` | End to end: UART frames in, every chain decoded, no torn frames, ends on the last frame |
+| `frame_memory_1ch`, `frame_memory_8ch` | Triple-buffer rotation, no writes to the front bank, logical-to-chain mapping with odd layers rotated, including a fixed table of known positions |
+| `frame_memory_linear` | The same checks with `ROTATE_ODD_LAYERS=0` |
+| `led_cube_top_1ch`, `led_cube_top_8ch` | End to end: UART frames in, every chain decoded in wiring order, no torn frames, ends on the last frame |
 
 ## Resource estimates (Yosys `synth_ice40`, 12 MHz, 1 Mbaud)
 
 | NUM_CHAINS | LUT4 | SB_RAM40_4K |
 |-----------:|-----:|------------:|
-| 1 | 317  | 12 |
+| 1 | 322  | 12 |
 | 8 | 1386 | 16 |
 
 The 8-chain build does not fit an iCE40 HX1K (1280 LUTs), because each chain

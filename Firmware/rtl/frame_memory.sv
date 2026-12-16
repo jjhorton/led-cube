@@ -20,7 +20,20 @@
 // one write port and one synchronous read port, which infers block RAM on
 // common FPGA families. Bank 3 is unused.
 //
-// Pixel address mapping: wr_addr = chain * LEDS_PER_CHAIN + index.
+// Address mapping
+// ---------------
+// wr_addr is a logical address: layer * LAYER_LEDS + position in layer
+// (for the 8x8x8 cube: z*64 + y*8 + x). It is mapped to the physical position
+// in the WS2812 chain:
+//
+//   ROTATE_ODD_LAYERS = 1 : every odd layer's panel is mounted rotated by 180
+//                           degrees, so its LEDs run in reverse order along the
+//                           chain: physical = layer*LAYER_LEDS + (LAYER_LEDS-1-pos)
+//   ROTATE_ODD_LAYERS = 0 : physical = logical
+//
+// The physical chain position is then split across lanes as
+// chain * LEDS_PER_CHAIN + index.
+//
 // Pixel format: {R[7:0], G[7:0], B[7:0]}.
 
 `default_nettype none
@@ -28,6 +41,8 @@
 module frame_memory #(
     parameter integer NUM_LEDS       = 512,
     parameter integer NUM_CHAINS     = 1,
+    parameter integer LAYER_LEDS     = 64,
+    parameter integer ROTATE_ODD_LAYERS = 1,
     // Derived - do not override
     parameter integer LEDS_PER_CHAIN = NUM_LEDS / NUM_CHAINS,
     parameter integer IDX_W          = $clog2(LEDS_PER_CHAIN),
@@ -57,6 +72,9 @@ module frame_memory #(
         end
         if ((1 << IDX_W) != LEDS_PER_CHAIN) begin : g_chk2
             $error("frame_memory: NUM_LEDS / NUM_CHAINS must be a power of two");
+        end
+        if ((1 << $clog2(LAYER_LEDS)) != LAYER_LEDS || NUM_LEDS % LAYER_LEDS != 0) begin : g_chk3
+            $error("frame_memory: LAYER_LEDS must be a power of two dividing NUM_LEDS");
         end
     endgenerate
 
@@ -98,8 +116,23 @@ module frame_memory #(
     // ---------------------------------------------------------------------
     // Storage: one RAM per chain
     // ---------------------------------------------------------------------
-    wire [ADDR_W-1:0] wr_lane = wr_addr >> IDX_W;
-    wire [IDX_W-1:0]  wr_idx  = wr_addr[IDX_W-1:0];
+    // Logical -> physical chain position (180 degree rotation of odd layers
+    // reverses the position within the layer: invert its bits).
+    localparam integer POS_W = $clog2(LAYER_LEDS);
+
+    wire [ADDR_W-1:0] phys_addr;
+
+    generate
+        if (ROTATE_ODD_LAYERS != 0 && NUM_LEDS > LAYER_LEDS) begin : g_rotate
+            wire odd_layer = wr_addr[POS_W];
+            assign phys_addr = odd_layer ? (wr_addr ^ ADDR_W'(LAYER_LEDS - 1)) : wr_addr;
+        end else begin : g_linear
+            assign phys_addr = wr_addr;
+        end
+    endgenerate
+
+    wire [ADDR_W-1:0] wr_lane = phys_addr >> IDX_W;
+    wire [IDX_W-1:0]  wr_idx  = phys_addr[IDX_W-1:0];
 
     genvar c;
     generate
