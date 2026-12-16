@@ -86,30 +86,46 @@ module frame_memory #(
 
     assign show_pending = ready_valid;
 
+    // Next-state logic: apply a pending frame_sync first, then show_req.
+    reg [1:0] sync_front, sync_ready;
+    reg       sync_valid;
+    reg [1:0] next_front, next_ready, next_write;
+    reg       next_valid;
+
+    always @(*) begin
+        if (frame_sync && ready_valid) begin    // present the ready frame
+            sync_front = ready_bank;
+            sync_ready = front_bank;
+            sync_valid = 1'b0;
+        end else begin
+            sync_front = front_bank;
+            sync_ready = ready_bank;
+            sync_valid = ready_valid;
+        end
+
+        next_front = sync_front;
+        if (show_req) begin                     // publish the write bank
+            next_ready = write_bank;
+            next_write = sync_ready;
+            next_valid = 1'b1;
+        end else begin
+            next_ready = sync_ready;
+            next_write = write_bank;
+            next_valid = sync_valid;
+        end
+    end
+
     always @(posedge clk) begin
         if (rst) begin
             front_bank  <= 2'd0;
             ready_bank  <= 2'd1;
             write_bank  <= 2'd2;
             ready_valid <= 1'b0;
-        end else begin : rotate
-            reg [1:0] f, r, w;
-            reg       v;
-            f = front_bank; r = ready_bank; w = write_bank; v = ready_valid;
-
-            if (frame_sync && v) begin      // present the ready frame
-                {f, r} = {r, f};
-                v = 1'b0;
-            end
-            if (show_req) begin             // publish the write bank
-                {w, r} = {r, w};
-                v = 1'b1;
-            end
-
-            front_bank  <= f;
-            ready_bank  <= r;
-            write_bank  <= w;
-            ready_valid <= v;
+        end else begin
+            front_bank  <= next_front;
+            ready_bank  <= next_ready;
+            write_bank  <= next_write;
+            ready_valid <= next_valid;
         end
     end
 

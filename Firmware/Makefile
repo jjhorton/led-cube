@@ -8,6 +8,9 @@
 #   make wave-<name>  run one testbench with a VCD dump: build/waves/<name>.vcd
 #   make view-<name>  wave-<name>, then open it in GTKWave
 #   make synth        Yosys synthesis check / resource report
+#   make boards       build bitstreams for every board (see boards/)
+#   make board-<b>    build one board: icebreaker, a7lite
+#   make prog-<b>     build and program one board
 #   make clean
 #
 # Options:
@@ -73,13 +76,14 @@ $(eval $(call testbench,led_cube_top_1ch, led_cube_top, CLK_HZ=12000000 BAUD=100
 $(eval $(call testbench,led_cube_top_8ch, led_cube_top, CLK_HZ=50000000 BAUD=3000000 NUM_LEDS=512 NUM_CHAINS=8 LAYER_LEDS=64 ROTATE_ODD_LAYERS=1))
 
 # ---------------------------------------------------------------------------
-.PHONY: all lint test waves synth list clean help
+.PHONY: all lint test waves synth list clean help boards \
+        board-icebreaker prog-icebreaker board-a7lite prog-a7lite
 .DEFAULT_GOAL := all
 
 all: lint test
 
 help:
-	@sed -n '3,16p' Makefile | sed 's/^# \{0,1\}//'
+	@sed -n '3,19p' Makefile | sed 's/^# \{0,1\}//'
 
 list:
 	@$(foreach t,$(TESTS),echo "test-$(t)  ($($(t)_TOP): $($(t)_PARAMS))";)
@@ -87,6 +91,8 @@ list:
 lint:
 	$(VERILATOR) --lint-only $(VERILATOR_FLAGS) --top-module $(TOP) $(addprefix -G,$(TOP_PARAMS)) $(RTL)
 	$(VERILATOR) --lint-only $(VERILATOR_FLAGS) --top-module $(TOP) $(addprefix -G,$(TOP_PARAMS)) -GNUM_CHAINS=8 $(RTL)
+	$(VERILATOR) --lint-only $(VERILATOR_FLAGS) --top-module icebreaker_top $(IB_SRCS)
+	$(VERILATOR) --lint-only $(VERILATOR_FLAGS) --top-module a7lite_top $(A7_SRCS)
 	@echo "lint: OK"
 
 test: $(addprefix test-,$(TESTS))
@@ -156,6 +162,74 @@ synth:
 		tee -q -o $(SYNTH_OUT)/stat.txt stat; \
 		write_json $(SYNTH_OUT)/$(TOP).json"
 	@cat $(SYNTH_OUT)/stat.txt
+
+# ---------------------------------------------------------------------------
+# Board builds. Each board wraps led_cube_top in boards/<board>/<board>_top.sv
+# with its clock, reset, pins and status LEDs. Output: build/boards/<board>/
+# ---------------------------------------------------------------------------
+BOARD_DIR    := boards
+BOARD_OUT    := $(BUILD)/boards
+BOARD_COMMON := $(BOARD_DIR)/common/board_reset.sv $(BOARD_DIR)/common/pulse_stretch.sv
+
+boards: board-icebreaker board-a7lite
+
+# iCEBreaker (iCE40UP5K-SG48): Yosys + nextpnr-ice40 + icepack, iceprog
+NEXTPNR_ICE40 ?= nextpnr-ice40
+ICEPACK       ?= icepack
+ICEPROG       ?= iceprog
+IB_OUT        := $(BOARD_OUT)/icebreaker
+IB_SRCS       := $(RTL) $(BOARD_COMMON) $(BOARD_DIR)/icebreaker/icebreaker_top.sv
+IB_PCF        := $(BOARD_DIR)/icebreaker/icebreaker.pcf
+
+board-icebreaker: $(IB_OUT)/icebreaker.bin
+	@grep -m3 -E '^Info:[[:space:]]+(ICESTORM_LC|ICESTORM_RAM|SB_IO):' $(IB_OUT)/nextpnr.log
+	@grep -E "Max frequency for clock" $(IB_OUT)/nextpnr.log | tail -1
+	@echo "board-icebreaker: $<"
+
+$(IB_OUT)/icebreaker.json: $(IB_SRCS) Makefile
+	@mkdir -p $(@D)
+	@echo "YOSYS icebreaker"
+	@$(YOSYS) -q -l $(@D)/yosys.log -p "read_verilog -sv $(IB_SRCS); synth_ice40 -top icebreaker_top -json $@"
+
+$(IB_OUT)/icebreaker.asc: $(IB_OUT)/icebreaker.json $(IB_PCF)
+	@echo "NEXTPNR icebreaker"
+	@$(NEXTPNR_ICE40) -q --up5k --package sg48 --freq 12 --json $< --pcf $(IB_PCF) \
+		--asc $@ --log $(@D)/nextpnr.log
+
+$(IB_OUT)/icebreaker.bin: $(IB_OUT)/icebreaker.asc
+	@$(ICEPACK) $< $@
+
+prog-icebreaker: board-icebreaker
+	$(ICEPROG) $(IB_OUT)/icebreaker.bin
+
+# MicroPhase A7-Lite (XC7A35T-FGG484): Vivado batch build, openFPGALoader.
+# Vivado is taken from PATH, else the newest /tools/Xilinx/Vivado/*/bin/vivado.
+VIVADO         ?= $(or $(shell command -v vivado 2>/dev/null),$(lastword $(sort $(wildcard /tools/Xilinx/Vivado/*/bin/vivado))))
+OPENFPGALOADER ?= openFPGALoader
+A7_CABLE       ?= ft232
+A7_PART        := xc7a35tfgg484-1
+A7_OUT         := $(BOARD_OUT)/a7lite
+A7_SRCS        := $(RTL) $(BOARD_COMMON) $(BOARD_DIR)/a7lite/a7lite_top.sv
+A7_XDC         := $(BOARD_DIR)/a7lite/a7lite.xdc
+A7_TCL         := $(BOARD_DIR)/a7lite/build.tcl
+
+board-a7lite: $(A7_OUT)/a7lite.bit
+	@grep -E '^\| (Slice LUTs|Slice Registers|Block RAM Tile) ' $(A7_OUT)/utilization.rpt \
+		| awk -F'|' '{k=$$2; gsub(/ /,"",k)} !seen[k]++'
+	@grep -E '^Worst negative slack' $(A7_OUT)/vivado.log | tail -1
+	@echo "board-a7lite: $<"
+
+$(A7_OUT)/a7lite.bit: $(A7_SRCS) $(A7_XDC) $(A7_TCL) Makefile
+	@test -n "$(VIVADO)" || { echo "Vivado not found: set VIVADO=/path/to/vivado"; exit 1; }
+	@mkdir -p $(@D)
+	@echo "VIVADO a7lite ($(VIVADO), log: $(@D)/vivado.log)"
+	@cd $(@D) && $(VIVADO) -mode batch -nojournal -log vivado.log -notrace \
+		-source $(abspath $(A7_TCL)) \
+		-tclargs $(abspath $(@D)) $(A7_PART) $(abspath $(A7_XDC)) $(abspath $(A7_SRCS)) \
+		> /dev/null || { tail -30 vivado.log; exit 1; }
+
+prog-a7lite: board-a7lite
+	$(OPENFPGALOADER) -c $(A7_CABLE) $(A7_OUT)/a7lite.bit
 
 clean:
 	rm -rf $(BUILD)

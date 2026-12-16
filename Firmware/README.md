@@ -29,14 +29,16 @@ Everything FPGA-related lives in this folder. It is built from the top-level
 | `rtl/frame_memory.sv`  | **Memory controller** subsystem: triple-buffered framebuffer |
 | `rtl/ws2812_driver.sv` | **WS2812 driver** subsystem: frame sequencing for N parallel chains |
 | `rtl/ws2812_tx.sv`     | Single-chain WS2812 serialiser (used by `ws2812_driver`) |
+| `boards/<board>/`      | Board wrapper, pin constraints and build script for each target board |
+| `boards/common/`       | Power-on reset and LED pulse helpers shared by the board wrappers |
 | `tb/`                  | Verilator C++ testbenches, one per subsystem plus end-to-end |
 | `tb/common/tb_common.h`| Shared WS2812 waveform decoder/checker, UART model, sim helpers |
 | `build/`               | Generated output (git-ignored) |
 
-The RTL uses no vendor primitives. It needs a synchronous active-high reset,
-and the block RAMs are inferred. Board-specific files (PLL, reset synchroniser,
-pin constraints) are intended to go in `boards/<board>/`, with a wrapper that
-instantiates `led_cube_top`.
+The RTL in `rtl/` uses no vendor primitives. It needs a synchronous
+active-high reset, and the block RAMs are inferred. Everything board-specific
+(clock, reset, pins, status LEDs, toolchain) lives in `boards/<board>/`, in a
+wrapper that instantiates `led_cube_top`.
 
 ## Building
 
@@ -56,6 +58,43 @@ make synth SYNTH_ARCH=ice40      # resource estimate with synth_ice40 (also ecp5
 make synth NUM_CHAINS=8 CLK_HZ=48000000
 make clean
 ```
+
+## Boards
+
+| | iCEBreaker | MicroPhase A7-Lite |
+|---|---|---|
+| FPGA | Lattice iCE40UP5K-SG48 | Xilinx Artix-7 XC7A35T-FGG484-1 |
+| Clock | 12 MHz (pin 35) | 50 MHz (J19) |
+| UART in (1 Mbaud 8N1) | on-board FTDI, pin 6 | on-board CH340E, U2 |
+| **Cube data out** | **PMOD2 pin 1 (FPGA pin 27)** | **F13** (expansion header) |
+| Reset | power-on, plus hold the user button | power-on |
+| Heartbeat LED (toggles every 32 frames) | green LED | M18 |
+| UART error LED (0.1 s per framing error) | red LED | N18 |
+| Toolchain | Yosys + nextpnr-ice40 + icepack | Vivado (batch, non-project) |
+| Programmer | `iceprog` | `openFPGALoader -c ft232` |
+| Resources | 542 of 5280 LCs, 12 of 30 BRAM, Fmax 44 MHz | 200 LUTs, 231 FFs, 1.5 of 50 BRAM, +14.4 ns slack |
+
+```bash
+make board-icebreaker      # build/boards/icebreaker/icebreaker.bin
+make prog-icebreaker       # build, then program with iceprog
+make board-a7lite          # build/boards/a7lite/a7lite.bit (+ timing/utilisation reports)
+make prog-a7lite           # build, then program with openFPGALoader
+make boards                # both
+```
+
+The iCEBreaker build uses `nextpnr-ice40` from `PATH`; override with
+`NEXTPNR_ICE40=...`.
+
+The A7-Lite build uses `vivado` from `PATH`, or the newest
+`/tools/Xilinx/Vivado/*/bin/vivado` if it isn't on `PATH`. Override with
+`VIVADO=...`, and choose the programmer cable with `A7_CABLE=...`. The build
+fails if timing is not met.
+
+`make lint` also lints both board wrappers. To change a board's UART speed,
+set the `BAUD` parameter in its `*_top.sv`.
+
+Note: on the iCEBreaker, PMOD2 pin 1 is shared with LED1 on the snap-off
+button/LED board. If that board is attached, LED1 flickers with the cube data.
 
 ## Parameters (`led_cube_top`)
 
