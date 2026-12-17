@@ -85,6 +85,11 @@ jobs:
           echo "/snap/bin" >> "$GITHUB_PATH"
           snap list openxc7
 
+      - name: Tool Versions
+        run: |
+          yosys -V
+          openxc7.nextpnr-xilinx --version
+
       # The chip database takes a couple of minutes to generate; reuse it for
       # as long as the openXC7 version is unchanged.
       - name: Cache Chip Database

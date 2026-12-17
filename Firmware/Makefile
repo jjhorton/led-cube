@@ -276,11 +276,14 @@ $(CHIPDB_DIR)/%.bin:
 	@$(BBASM) -l $(@D)/$*.bba $@
 	@rm -f $(@D)/$*.bba
 
+# Newer Yosys keeps $scopeinfo (hierarchy bookkeeping) cells after flattening;
+# nextpnr-xilinx 0.8.2 cannot place them, so delete them before writing JSON.
 $(A7X_OUT)/a7lite.json: $(A7_SRCS) Makefile
 	@mkdir -p $(@D)
 	@echo "YOSYS a7lite (openxc7)"
 	@$(YOSYS) -q -l $(@D)/yosys.log -p "read_verilog -sv $(A7_SRCS); \
-		synth_xilinx -flatten -abc9 -arch xc7 -top a7lite_top; write_json $@"
+		synth_xilinx -flatten -abc9 -arch xc7 -top a7lite_top; \
+		delete t:\$$scopeinfo; write_json $@"
 
 $(A7X_OUT)/a7lite.fasm: $(A7X_OUT)/a7lite.json $(A7X_CHIPDB) $(A7_XDC)
 	@echo "NEXTPNR-XILINX a7lite"
