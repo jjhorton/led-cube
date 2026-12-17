@@ -54,6 +54,9 @@ jobs:
   # MicroPhase A7-Lite: openXC7 (Yosys + nextpnr-xilinx + Project X-Ray)
   A7-Lite-openXC7:
     runs-on: ubuntu-24.04
+    env:
+      OPENXC7_VERSION: "0.8.2"
+      OPENXC7_SNAP_SIZE: "169226240"
 
     steps:
       - name: Checkout Code
@@ -64,21 +67,31 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
+      # openXC7 is not in the Snap Store: install the release .snap from
+      # github.com/openXC7/openXC7-snap. The release publishes no checksum,
+      # so at least check the download is the expected size.
       - name: Install openXC7
-        id: openxc7
         run: |
-          sudo snap install openxc7 --classic
+          snap_file="openxc7_${OPENXC7_VERSION}_amd64.snap"
+          curl --fail --location --silent --show-error --output "$snap_file" \
+            "https://github.com/openXC7/openXC7-snap/releases/download/${OPENXC7_VERSION}/${snap_file}"
+          size=$(stat -c %s "$snap_file")
+          if [ "$size" != "$OPENXC7_SNAP_SIZE" ]; then
+            echo "::error::$snap_file is $size bytes, expected $OPENXC7_SNAP_SIZE"
+            exit 1
+          fi
+          sudo snap install --dangerous --classic "$snap_file"
+          rm "$snap_file"
           echo "/snap/bin" >> "$GITHUB_PATH"
-          echo "revision=$(snap list openxc7 | awk 'NR==2 {print $3}')" >> "$GITHUB_OUTPUT"
           snap list openxc7
 
-      # The chip database takes a few minutes to generate; reuse it for as
-      # long as the openxc7 snap revision is unchanged.
+      # The chip database takes a couple of minutes to generate; reuse it for
+      # as long as the openXC7 version is unchanged.
       - name: Cache Chip Database
         uses: actions/cache@v4
         with:
           path: Firmware/build/chipdb
-          key: openxc7-chipdb-xc7a35tfgg484-1-${{ steps.openxc7.outputs.revision }}
+          key: openxc7-chipdb-xc7a35tfgg484-1-${{ env.OPENXC7_VERSION }}
 
       - name: Build Bitstream
         working-directory: Firmware

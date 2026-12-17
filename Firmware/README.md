@@ -95,9 +95,12 @@ directory. Choose the programmer cable with `A7_CABLE=...`.
   with `VIVADO=...`. The build fails if timing is not met.
 - **openXC7** (`A7_FLOW=openxc7`) runs Yosys `synth_xilinx`, then
   nextpnr-xilinx, then `fasm2frames` and `xc7frames2bit`.
-  - **Install:** `sudo snap install openxc7 --classic`. Tools are found by
-    their plain names (for example `nextpnr-xilinx`, if you've added snap
-    aliases), otherwise as `openxc7.<tool>`.
+  - **Install:** openXC7 is not in the Snap Store. Download
+    `openxc7_0.8.2_amd64.snap` from the
+    [openXC7-snap releases](https://github.com/openXC7/openXC7-snap/releases),
+    then run `sudo snap install --dangerous --classic openxc7_0.8.2_amd64.snap`.
+    Tools are found by their plain names (for example `nextpnr-xilinx`, if
+    you've added snap aliases), otherwise as `openxc7.<tool>`.
   - **Chip database:** generated from the Project X-Ray data into
     `build/chipdb/` the first time it's needed. That takes about 1.5 minutes
     and 2 GB of RAM, and gives a 92 MB file. After that, builds take seconds.
@@ -119,7 +122,7 @@ results as workflow artifacts:
 - **`icebreaker-bitstream`**: `icebreaker.bin` and the build logs, built with
   the OSS CAD Suite.
 - **`a7lite-openxc7-bitstream`**: `a7lite.bit` and the build logs, built with
-  the openxc7 snap. The chip database is cached between runs.
+  the openXC7 0.8.2 release snap. The chip database is cached between runs.
 
 The Vivado flow is not run in CI.
 
