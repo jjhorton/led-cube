@@ -1,0 +1,15 @@
+# iCEBreaker (iCE40UP5K-SG48) pins used by the LED cube controller.
+
+# 12 MHz clock
+set_io CLK     35
+
+# UART from the FTDI (FPGA receive)
+set_io RX       6
+
+# User button and LEDs (active low)
+set_io BTN_N   10
+set_io LEDR_N  11
+set_io LEDG_N  37
+
+# PMOD2 pin 1: LED cube data out
+set_io P2_1    27

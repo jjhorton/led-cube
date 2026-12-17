@@ -1,0 +1,47 @@
+name: "Test FPGA Firmware"
+
+on:
+  workflow_dispatch:
+
+  pull_request:
+    paths:
+      - 'Firmware/**'
+      - '.github/workflows/firmware.yml'
+
+  push:
+    branches:
+      - master
+    paths:
+      - 'Firmware/**'
+      - '.github/workflows/firmware.yml'
+
+jobs:
+  Verilator-Tests:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Install Verilator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y verilator make g++
+          verilator --version
+
+      - name: Lint
+        working-directory: Firmware
+        run: make lint
+
+      - name: Run Testbenches
+        working-directory: Firmware
+        run: make -k -j"$(nproc)" test
+
+      - name: Upload Build Logs
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Firmware_Test_Logs
+          path: |
+            Firmware/build/sim/*/build.log
+          if-no-files-found: ignore

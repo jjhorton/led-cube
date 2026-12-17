@@ -1,0 +1,115 @@
+name: "Build FPGA Bitstreams"
+
+# Builds the LED cube bitstreams with the open-source toolchains and uploads
+# them as workflow artifacts. (The A7-Lite Vivado flow is local only.)
+
+on:
+  workflow_dispatch:
+
+  pull_request:
+    paths:
+      - 'Firmware/**'
+      - '.github/workflows/firmware-bitstreams.yml'
+
+  push:
+    branches:
+      - master
+    paths:
+      - 'Firmware/**'
+      - '.github/workflows/firmware-bitstreams.yml'
+
+jobs:
+  # iCEBreaker: Yosys + nextpnr-ice40 + icepack
+  iCEBreaker:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Install OSS CAD Suite
+        uses: YosysHQ/setup-oss-cad-suite@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tool Versions
+        run: |
+          yosys -V
+          nextpnr-ice40 --version
+
+      - name: Build Bitstream
+        working-directory: Firmware
+        run: make board-icebreaker
+
+      - name: Upload Bitstream
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: icebreaker-bitstream
+          path: |
+            Firmware/build/boards/icebreaker/icebreaker.bin
+            Firmware/build/boards/icebreaker/*.log
+          if-no-files-found: warn
+
+  # MicroPhase A7-Lite: openXC7 (Yosys + nextpnr-xilinx + Project X-Ray)
+  A7-Lite-openXC7:
+    runs-on: ubuntu-24.04
+    env:
+      OPENXC7_VERSION: "0.8.2"
+      OPENXC7_SNAP_SIZE: "169226240"
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Install OSS CAD Suite (Yosys)
+        uses: YosysHQ/setup-oss-cad-suite@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      # openXC7 is not in the Snap Store: install the release .snap from
+      # github.com/openXC7/openXC7-snap. The release publishes no checksum,
+      # so at least check the download is the expected size.
+      - name: Install openXC7
+        run: |
+          snap_file="openxc7_${OPENXC7_VERSION}_amd64.snap"
+          curl --fail --location --silent --show-error --output "$snap_file" \
+            "https://github.com/openXC7/openXC7-snap/releases/download/${OPENXC7_VERSION}/${snap_file}"
+          size=$(stat -c %s "$snap_file")
+          if [ "$size" != "$OPENXC7_SNAP_SIZE" ]; then
+            echo "::error::$snap_file is $size bytes, expected $OPENXC7_SNAP_SIZE"
+            exit 1
+          fi
+          sudo snap install --dangerous --classic "$snap_file"
+          rm "$snap_file"
+          echo "/snap/bin" >> "$GITHUB_PATH"
+          snap list openxc7
+
+      - name: Tool Versions
+        run: |
+          yosys -V
+          openxc7.nextpnr-xilinx --version
+
+      # The chip database takes a couple of minutes to generate; reuse it for
+      # as long as the openXC7 version is unchanged.
+      - name: Cache Chip Database
+        uses: actions/cache@v4
+        with:
+          path: Firmware/build/chipdb
+          key: openxc7-chipdb-xc7a35tfgg484-1-${{ env.OPENXC7_VERSION }}
+
+      - name: Build Bitstream
+        working-directory: Firmware
+        # System python3 for the chipdb export; OSS CAD Suite's python is
+        # not on PATH by default.
+        run: make board-a7lite A7_FLOW=openxc7 PYTHON=/usr/bin/python3
+
+      - name: Upload Bitstream
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: a7lite-openxc7-bitstream
+          path: |
+            Firmware/build/boards/a7lite-openxc7/a7lite.bit
+            Firmware/build/boards/a7lite-openxc7/*.log
+          if-no-files-found: warn
