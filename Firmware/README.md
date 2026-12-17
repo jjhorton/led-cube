@@ -32,6 +32,7 @@ Everything FPGA-related lives in this folder. It is built from the top-level
 | `boards/<board>/`      | Board wrapper, pin constraints and build script for each target board |
 | `boards/common/`       | Power-on reset and LED pulse helpers shared by the board wrappers |
 | `tb/`                  | Verilator C++ testbenches, one per subsystem plus end-to-end |
+| `tools/cube_demo.py`   | Python demo that streams animated effects to the cube over serial |
 | `tb/common/tb_common.h`| Shared WS2812 waveform decoder/checker, UART model, sim helpers |
 | `build/`               | Generated output (git-ignored) |
 
@@ -189,6 +190,53 @@ Unknown command bytes are ignored. If the host pauses for longer than
 `TIMEOUT_US`, the parser resynchronises.
 
 A full frame is 1 538 bytes, which takes about 15 ms at 1 Mbaud.
+
+## Demo script
+
+`tools/cube_demo.py` streams animations to the cube using the protocol above,
+sending a full WRITE_FRAME then SHOW each frame. It needs Python 3 with
+`numpy` and `pyserial`.
+
+```bash
+tools/cube_demo.py --port /dev/ttyUSB1              # iCEBreaker (FTDI channel B): demo playlist
+tools/cube_demo.py --port /dev/ttyUSB0 --loop       # A7-Lite (CH340): playlist, repeating
+tools/cube_demo.py --port /dev/ttyUSB1 --effect wave
+tools/cube_demo.py --port /dev/ttyUSB1 --effect axes   # check orientation first
+tools/cube_demo.py --list
+tools/cube_demo.py --dry-run --duration 2           # no hardware
+```
+
+| Effect | |
+|--------|---|
+| `rainbow`   | Rainbow flowing diagonally through the cube |
+| `plane`     | A plane sweeping back and forth along each axis in turn |
+| `wave`      | A ripple spreading out from the centre, coloured by height |
+| `sphere`    | Concentric shells pulsing out from the centre |
+| `helix`     | A double helix spinning around the vertical axis |
+| `rain`      | Raindrops falling with fading trails |
+| `fireworks` | Rockets rise and burst into falling sparks |
+| `snake`     | A snake wandering the cube with a rainbow tail |
+| `axes`      | Orientation check: origin white, +x red, +y green, +z blue (not in the playlist) |
+| `layers`    | One layer at a time, colour-coded (not in the playlist) |
+
+**Check orientation first.** Run `axes` before the playlist, and look for:
+
+- **Bottom layer:** the white origin and the red and green axes should be on
+  the bottom layer, with the blue axis rising from the white corner. If
+  they're on the top layer, add `--flip-z`.
+- **Straight lines:** each axis should be a straight line on every layer. If
+  a line zig-zags, the layer rotation setting (`ROTATE_ODD_LAYERS`) doesn't
+  match the wiring.
+
+**Power.** 512 WS2812s at full white can draw around 30 A. The script
+estimates each frame's current at 20 mA per colour channel and scales the
+frame down to stay under `--max-current`, which defaults to 10 A. Set it to
+suit your power supply. `--brightness` (default 0.3) and gamma correction
+(default 2.2) are applied first.
+
+The playlist runs each effect for 12 s by default (`--duration`); a single
+effect runs until Ctrl-C. Frames are sent at 30 fps by default (`--fps`).
+1 Mbaud allows up to about 60 fps. On exit the script blanks the cube.
 
 ## Memory controller behaviour
 
