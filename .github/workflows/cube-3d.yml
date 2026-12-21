@@ -1,0 +1,118 @@
+name: "Build Cube 3D Model"
+
+# Exports the cube layer and controller PCBs to STEP with KiCad, then uses
+# FreeCAD to stack the controller and 8 cube layers on 20 mm standoffs.
+# Output: led-cube-assembly.FCStd, led-cube-assembly.step and a PNG preview.
+
+on:
+  workflow_dispatch:
+
+  pull_request:
+    paths:
+      - 'Hardware/cube/*.kicad_pcb'
+      - 'Hardware/controller/*.kicad_pcb'
+      - 'Hardware/3D/**'
+      - 'Hardware/3dmodels/**'
+      - '.github/workflows/cube-3d.yml'
+
+  push:
+    branches: [master]
+    paths:
+      - 'Hardware/cube/*.kicad_pcb'
+      - 'Hardware/controller/*.kicad_pcb'
+      - 'Hardware/3D/**'
+      - 'Hardware/3dmodels/**'
+      - '.github/workflows/cube-3d.yml'
+
+env:
+  FREECAD_VERSION: "26.3"
+
+jobs:
+  step:
+    name: STEP export (${{ matrix.board }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          # The cube board is saved in KiCad 9 format, the controller in KiCad 10
+          - board: cube
+            image: ghcr.io/inti-cmnb/kicad9_auto_full:latest
+          - board: controller
+            image: ghcr.io/inti-cmnb/kicad10_auto_full:latest
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Export STEP
+        run: |
+          # The cube LEDs use an easyeda2kicad model kept in the repo
+          export EASYEDA2KICAD="$GITHUB_WORKSPACE/Hardware/3dmodels"
+          kibot -c Hardware/3D/kibot_step.yml \
+            -b Hardware/${{ matrix.board }}/${{ matrix.board }}.kicad_pcb \
+            -e Hardware/${{ matrix.board }}/${{ matrix.board }}.kicad_sch \
+            -d Hardware/3D/output \
+            --skip-pre all step
+          test -s Hardware/3D/output/${{ matrix.board }}.step
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: step-${{ matrix.board }}
+          path: Hardware/3D/output/${{ matrix.board }}.step
+          if-no-files-found: error
+
+  assemble:
+    name: FreeCAD assembly
+    needs: step
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: step-*
+          path: Hardware/3D/output
+          merge-multiple: true
+
+      - name: Cache FreeCAD
+        id: cache-freecad
+        uses: actions/cache@v4
+        with:
+          path: ~/freecad
+          key: freecad-${{ env.FREECAD_VERSION }}-linux-x86_64
+
+      - name: Install FreeCAD ${{ env.FREECAD_VERSION }}
+        if: steps.cache-freecad.outputs.cache-hit != 'true'
+        run: |
+          # Ubuntu 24.04 has no FreeCAD package; use the official AppImage,
+          # extracted so it runs without FUSE.
+          mkdir -p ~/freecad && cd ~/freecad
+          curl -sSfL -o FreeCAD.AppImage \
+            "https://github.com/FreeCAD/FreeCAD/releases/download/${FREECAD_VERSION}/FreeCAD_${FREECAD_VERSION}-Linux-x86_64.AppImage"
+          chmod +x FreeCAD.AppImage
+          ./FreeCAD.AppImage --appimage-extract > /dev/null
+          rm FreeCAD.AppImage
+
+      - name: Install virtual display
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends xvfb xauth libegl1 libxkbcommon-x11-0
+
+      - name: Build assembly
+        run: |
+          # Run with the GUI on a virtual display so colours are kept and a
+          # PNG preview can be rendered.
+          CUBE_REPO_ROOT="$GITHUB_WORKSPACE" timeout 900 \
+            xvfb-run -a -s "-screen 0 1920x1080x24" \
+            ~/freecad/squashfs-root/AppRun Hardware/3D/assemble_cube.py
+          ls -la Hardware/3D/output
+          test -s Hardware/3D/output/led-cube-assembly.FCStd
+          test -s Hardware/3D/output/led-cube-assembly.step
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cube_3D_Model
+          path: |
+            Hardware/3D/output/led-cube-assembly.FCStd
+            Hardware/3D/output/led-cube-assembly.step
+            Hardware/3D/output/led-cube-assembly.png
+          if-no-files-found: error

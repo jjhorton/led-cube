@@ -1,0 +1,20 @@
+# KiBot config used by .github/workflows/cube-3d.yml.
+# Exports one board to STEP with the user origin at 0,0, so the STEP
+# coordinates match the .kicad_pcb ones (with Y flipped), which is what
+# Hardware/3D/assemble_cube.py expects.
+kibot:
+  version: 1
+
+# The cube LEDs use a model from easyeda2kicad; a copy lives in
+# Hardware/3dmodels and the workflow points EASYEDA2KICAD at it.
+
+outputs:
+  - name: step
+    comment: "STEP model for the cube assembly"
+    type: step
+    dir: .
+    options:
+      output: '%f.%x'
+      origin: '0,0'
+      subst_models: true
+      download: true
