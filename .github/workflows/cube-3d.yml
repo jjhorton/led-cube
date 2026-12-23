@@ -3,6 +3,8 @@ name: "Build Cube 3D Model"
 # Exports the cube layer and controller PCBs to STEP with KiCad, then uses
 # FreeCAD to stack the controller and 8 cube layers on 20 mm standoffs.
 # Output: led-cube-assembly.FCStd, led-cube-assembly.step and a PNG preview.
+# The PNG is also committed to Hardware/3D/led-cube-assembly.png (shown in
+# README.md) whenever the picture changes.
 
 on:
   workflow_dispatch:
@@ -14,6 +16,7 @@ on:
       - 'Hardware/3D/**'
       - 'Hardware/3dmodels/**'
       - '.github/workflows/cube-3d.yml'
+      - '!Hardware/3D/led-cube-assembly.png'
 
   push:
     branches: [master]
@@ -23,6 +26,7 @@ on:
       - 'Hardware/3D/**'
       - 'Hardware/3dmodels/**'
       - '.github/workflows/cube-3d.yml'
+      - '!Hardware/3D/led-cube-assembly.png'
 
 env:
   FREECAD_VERSION: "26.3"
@@ -64,8 +68,14 @@ jobs:
     name: FreeCAD assembly
     needs: step
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write  # to commit the preview image
     steps:
+      # Check out the branch itself (not the PR merge commit) so the preview
+      # can be committed back to it.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
 
       - uses: actions/download-artifact@v4
         with:
@@ -116,3 +126,22 @@ jobs:
             Hardware/3D/output/led-cube-assembly.step
             Hardware/3D/output/led-cube-assembly.png
           if-no-files-found: error
+
+      - name: Commit preview image
+        # Pushing back is not possible for pull requests from forks.
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          src=Hardware/3D/output/led-cube-assembly.png
+          dst=Hardware/3D/led-cube-assembly.png
+          if [ -f "$dst" ] && python3 Hardware/3D/png_same.py "$dst" "$src"; then
+            echo "Preview unchanged, nothing to commit"
+            exit 0
+          fi
+          cp "$src" "$dst"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$dst"
+          git commit -m "Update 3D model preview [skip ci]"
+          # Pick up anything pushed to the branch while this run was going.
+          git pull --rebase
+          git push
