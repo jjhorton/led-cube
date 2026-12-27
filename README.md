@@ -13,6 +13,10 @@ layer boards, with a Raspberry Pi Pico controller board underneath.
   mounted rotated by 180°.
 - **Controller board**: a base board built around a Raspberry Pi Pico, which
   drives the LED chain (from GPIO 21 in the Pico software).
+- **Base case**: a 3D printed case for the controller board, the same size as
+  a layer board, that forms the bottom of the cube. The first set of standoffs
+  screws through the controller into the case, anchoring the whole stack. See
+  [`Hardware/case`](Hardware/case/README.md) for printing and assembly.
 - **Two ways to drive the cube**:
   - **Standalone Pico**: [`Software/Patterns`](Software/Patterns) runs a
     playlist of animated effects on the Pico itself, with no PC needed.
@@ -31,7 +35,8 @@ layer boards, with a Raspberry Pi Pico controller board underneath.
 | --- | --- |
 | [`Hardware/cube`](Hardware/cube) | KiCad project for the LED layer board |
 | [`Hardware/controller`](Hardware/controller) | KiCad project for the Pico controller board |
-| [`Hardware/3D`](Hardware/3D) | FreeCAD script that builds the assembled 3D model, plus the rendered preview |
+| [`Hardware/case`](Hardware/case) | OpenSCAD model and printable STLs for the base case ([README](Hardware/case/README.md)) |
+| [`Hardware/3D`](Hardware/3D) | FreeCAD scripts that build the assembled 3D model, with or without the case, plus the rendered preview |
 | [`Hardware/case`](Hardware/case) | 3D printed base case for the controller: OpenSCAD source and STLs ([README](Hardware/case/README.md)) |
 | [`Software/Patterns`](Software/Patterns) | Standalone pattern player for the Pico ([README](Software/Patterns/README.md)) |
 | [`Software/Test`](Software/Test) | WS2812 smoke test for the Pico ([README](Software/Test/README.md)) |
