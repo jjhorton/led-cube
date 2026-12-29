@@ -64,3 +64,23 @@ openscad -D 'part="lid"' -o Hardware/case/output/case-lid.stl Hardware/case/led-
 
 Open the `.scad` file with `part = "assembly"` to see both parts, with stand-ins
 for the boards and standoffs.
+
+## In the FreeCAD model
+
+[`Hardware/3D/assemble_cube_case.py`](../3D/assemble_cube_case.py) builds the
+assembled cube with this case around the controller. It writes
+`led-cube-with-case.FCStd`, `.step` and `.png` to `Hardware/3D/output`. The
+PCB-only `led-cube-assembly.*` files and the README picture are left alone.
+It uses the `base_in_place` and `lid_in_place` exports of the `.scad` file,
+and runs OpenSCAD itself if it can. With the FreeCAD snap it can't, so export
+them first:
+
+```bash
+for p in base lid; do openscad -D "part=\"${p}_in_place\"" -o Hardware/3D/output/case-$p-in-place.stl Hardware/case/led-cube-case.scad; done
+```
+
+```bash
+xvfb-run -a freecad Hardware/3D/assemble_cube_case.py
+```
+
+CI builds it too and uploads it as the `Cube_3D_Model_With_Case` artifact.

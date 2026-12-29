@@ -52,7 +52,9 @@ as workflow artifacts:
   fabrication files (Gerbers, BOM, schematics) for both boards.
 - **3D model**: FreeCAD stacks the boards into an assembled model (FreeCAD and
   STEP files). The render above is regenerated and committed whenever a board
-  layout changes.
+  layout changes. A second version with the 3D printed base case is built
+  alongside it (`Cube_3D_Model_With_Case`), but not committed, so the render
+  above shows only the PCBs.
 - **Pico software**: the test and pattern programs are built against the Pico
   SDK, giving `.uf2` files ready to flash.
 - **FPGA firmware**: the testbenches run in Verilator, and bitstreams for both
