@@ -5,6 +5,9 @@ name: "Build Cube 3D Model"
 # Output: led-cube-assembly.FCStd, led-cube-assembly.step and a PNG preview.
 # The PNG is also committed to Hardware/3D/led-cube-assembly.png (shown in
 # README.md) whenever the picture changes.
+# A second build adds the 3D printed base case (Hardware/case) around the
+# controller: led-cube-with-case.*, uploaded as Cube_3D_Model_With_Case and
+# never committed, so the README picture stays PCB-only.
 
 on:
   workflow_dispatch:
@@ -15,6 +18,7 @@ on:
       - 'Hardware/controller/*.kicad_pcb'
       - 'Hardware/3D/**'
       - 'Hardware/3dmodels/**'
+      - 'Hardware/case/*.scad'
       - '.github/workflows/cube-3d.yml'
       - '!Hardware/3D/led-cube-assembly.png'
 
@@ -25,6 +29,7 @@ on:
       - 'Hardware/controller/*.kicad_pcb'
       - 'Hardware/3D/**'
       - 'Hardware/3dmodels/**'
+      - 'Hardware/case/*.scad'
       - '.github/workflows/cube-3d.yml'
       - '!Hardware/3D/led-cube-assembly.png'
 
@@ -105,7 +110,7 @@ jobs:
       - name: Install virtual display
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends xvfb xauth libegl1 libxkbcommon-x11-0
+          sudo apt-get install -y -qq --no-install-recommends xvfb xauth libegl1 libxkbcommon-x11-0 openscad
 
       - name: Build assembly
         run: |
@@ -145,3 +150,26 @@ jobs:
           # Pick up anything pushed to the branch while this run was going.
           git pull --rebase
           git push
+
+      - name: Build assembly with case
+        run: |
+          # Export the case parts in assembly position here, outside the
+          # FreeCAD AppImage, whose environment can upset other programs.
+          for part in base lid; do
+            openscad -D "part=\"${part}_in_place\"" \
+              -o Hardware/3D/output/case-${part}-in-place.stl Hardware/case/led-cube-case.scad
+          done
+          CUBE_REPO_ROOT="$GITHUB_WORKSPACE" timeout 900 \
+            xvfb-run -a -s "-screen 0 1920x1080x24" \
+            ~/freecad/squashfs-root/AppRun Hardware/3D/assemble_cube_case.py
+          test -s Hardware/3D/output/led-cube-with-case.FCStd
+          test -s Hardware/3D/output/led-cube-with-case.step
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cube_3D_Model_With_Case
+          path: |
+            Hardware/3D/output/led-cube-with-case.FCStd
+            Hardware/3D/output/led-cube-with-case.step
+            Hardware/3D/output/led-cube-with-case.png
+          if-no-files-found: error

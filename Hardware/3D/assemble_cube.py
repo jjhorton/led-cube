@@ -22,11 +22,18 @@ Run with the GUI (keeps colours and also saves a PNG), e.g. in CI:
     xvfb-run -a freecad Hardware/3D/assemble_cube.py
 
 Inputs and outputs can be changed with environment variables, see CONFIG.
+
+With CUBE_WITH_CASE=1 the 3D printed base case (Hardware/case) is added
+around the controller, and the outputs are named led-cube-with-case.*
+instead, so the PCB-only preview used in the README is left alone.
+assemble_cube_case.py runs this script that way.
 """
 
 import math
 import os
 import re
+import shutil
+import subprocess
 
 import FreeCAD as App
 import Import
@@ -55,7 +62,13 @@ CONFIG = {
     "out_dir": env("OUT_DIR", os.path.join(ROOT, "Hardware/3D/output")),
     "layers": int(env("CUBE_LAYERS", "8")),
     "gap": float(env("STANDOFF_LENGTH", "20.0")),  # mm, board-to-board gap
+    "with_case": env("CUBE_WITH_CASE", "0") == "1",
+    "case_scad": env("CASE_SCAD", os.path.join(ROOT, "Hardware/case/led-cube-case.scad")),
+    "openscad": env("OPENSCAD", "openscad"),
 }
+CONFIG["out_name"] = env(
+    "OUT_NAME", "led-cube-with-case" if CONFIG["with_case"] else "led-cube-assembly"
+)
 
 STANDOFF_ACROSS_FLATS = 4.0  # mm, typical M2 hex standoff
 STANDOFF_BORE = 2.0  # mm
@@ -93,6 +106,66 @@ def centroid(points):
         sum(p[0] for p in points) / len(points),
         sum(p[1] for p in points) / len(points),
     )
+
+
+# --- the 3D printed case ---------------------------------------------------
+
+def case_stl(part):
+    """Path to an in-place STL of the case part, exported with OpenSCAD if it
+    is missing or older than the .scad file."""
+    cfg = CONFIG
+    stl = os.path.join(cfg["out_dir"], "case-%s-in-place.stl" % part)
+    scad = cfg["case_scad"]
+    if os.path.exists(stl) and os.path.getmtime(stl) >= os.path.getmtime(scad):
+        return stl
+    exe = shutil.which(cfg["openscad"])
+    if not exe:
+        raise RuntimeError(
+            "%s is missing or out of date and OpenSCAD was not found; export it with:\n"
+            "  openscad -D 'part=\"%s_in_place\"' -o %s %s" % (stl, part, stl, scad)
+        )
+    os.makedirs(cfg["out_dir"], exist_ok=True)
+    log("exporting %s with OpenSCAD" % os.path.basename(stl))
+    subprocess.run([exe, "-D", 'part="%s_in_place"' % part, "-o", stl, scad], check=True)
+    return stl
+
+
+def scad_param(text, name):
+    m = re.search(r"^\s*%s\s*=\s*([-\d.]+)\s*;" % re.escape(name), text, re.M)
+    if not m:
+        raise RuntimeError("parameter %s not found in %s" % (name, CONFIG["case_scad"]))
+    return float(m.group(1))
+
+
+def add_case(doc, cx, cy):
+    """Add the case base and lid. The in-place STLs have their origin at the
+    controller centre and z = 0 on the inside floor, with the underside of the
+    controller at z = boss_h."""
+    import Mesh
+
+    with open(CONFIG["case_scad"], encoding="utf-8") as f:
+        boss_h = scad_param(f.read(), "boss_h")
+    placement = App.Placement(App.Vector(cx, cy, -boss_h), App.Rotation())
+    case = doc.addObject("App::Part", "Case")
+    case.Label = "Case"
+    parts = []
+    for name in ("base", "lid"):
+        mesh = Mesh.Mesh(case_stl(name))
+        shape = Part.Shape()
+        shape.makeShapeFromMesh(mesh.Topology, 0.05)
+        solid = Part.makeSolid(shape)
+        try:  # merge coplanar triangles into faces; cosmetic, can fail on curves
+            solid = solid.removeSplitter()
+        except Part.OCCError as e:
+            log("case %s: keeping triangulated faces (%s)" % (name, e))
+        obj = doc.addObject("Part::Feature", "Case" + name.capitalize())
+        obj.Shape = solid
+        obj.Placement = placement
+        obj.Label = "Case " + name
+        case.addObject(obj)
+        parts.append(obj)
+    log("added case (%d faces)" % sum(len(o.Shape.Faces) for o in parts))
+    return case, parts
 
 
 # --- building the model ----------------------------------------------------
@@ -187,6 +260,10 @@ def build():
             count += 1
     log("placed %d layers and %d standoffs" % (cfg["layers"], count))
 
+    case = case_parts = None
+    if cfg["with_case"]:
+        case, case_parts = add_case(doc, cx, cy)
+
     doc.recompute()
 
     if GUI:
@@ -196,20 +273,23 @@ def build():
             o.ViewObject.Visibility = True
         layer_src.ViewObject.Visibility = False
         standoff_src.ViewObject.Visibility = False
+        for o in case_parts or []:
+            o.ViewObject.ShapeColor = (0.22, 0.24, 0.27)
+            o.ViewObject.DisplayMode = "Shaded"  # hide the mesh triangle edges
 
     os.makedirs(cfg["out_dir"], exist_ok=True)
-    fcstd = os.path.join(cfg["out_dir"], "led-cube-assembly.FCStd")
-    step = os.path.join(cfg["out_dir"], "led-cube-assembly.step")
+    fcstd = os.path.join(cfg["out_dir"], cfg["out_name"] + ".FCStd")
+    step = os.path.join(cfg["out_dir"], cfg["out_name"] + ".step")
     doc.saveAs(fcstd)
     log("saved %s" % fcstd)
-    Import.export([controller, layers, standoffs], step)
+    Import.export([controller, layers, standoffs] + ([case] if case else []), step)
     log("saved %s" % step)
 
     if GUI:
         view = Gui.getDocument(doc.Name).activeView()
         view.viewIsometric()
         view.fitAll()
-        png = os.path.join(cfg["out_dir"], "led-cube-assembly.png")
+        png = os.path.join(cfg["out_dir"], cfg["out_name"] + ".png")
         view.saveImage(png, 1600, 1600, "White")
         log("saved %s" % png)
 
